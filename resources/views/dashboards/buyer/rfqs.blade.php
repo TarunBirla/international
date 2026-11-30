@@ -15,7 +15,7 @@
         </div>
         <a href="{{ route('rfqs.create') }}" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition shadow-sm flex items-center space-x-2 flex-shrink-0">
             <i class="fa-solid fa-plus"></i>
-            <span>+ Post New RFQ</span>
+            <span>+ Post New Requests</span>
         </a>
     </div>
 
@@ -24,9 +24,9 @@
         @if($rfqs->isEmpty())
             <div class="p-12 text-center">
                 <i class="fa-solid fa-file-pen text-4xl text-slate-300 mb-3 block"></i>
-                <h3 class="text-base font-bold text-slate-800">You haven't posted any RFQs yet</h3>
+                <h3 class="text-base font-bold text-slate-800">You haven't posted any Requests yet</h3>
                 <p class="text-xs text-slate-500 mt-1">Submit your machinery specifications to receive competitive quotes from India, China, and Europe.</p>
-                <a href="{{ route('rfqs.create') }}" class="inline-block mt-4 px-6 py-2.5 bg-sky-600 text-white font-bold rounded-xl text-xs">Post RFQ Now</a>
+                <a href="{{ route('rfqs.create') }}" class="inline-block mt-4 px-6 py-2.5 bg-sky-600 text-white font-bold rounded-xl text-xs">Post Requests Now</a>
             </div>
         @else
             <div class="divide-y divide-slate-100">

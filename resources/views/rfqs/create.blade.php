@@ -14,7 +14,7 @@
                 <span>/</span>
                 <a href="{{ route('rfqs.index') }}" class="hover:text-brand-700">RFQs</a>
                 <span>/</span>
-                <span class="text-slate-900 font-semibold">Post RFQ</span>
+                <span class="text-slate-900 font-semibold">Post Requests</span>
             </div>
             <h1 class="text-2xl font-black text-slate-900 tracking-tight">Create Request for Quotation</h1>
             <p class="text-slate-600 text-xs sm:text-sm mt-1">Submit your engineering and procurement requirements to receive verified quotations from manufacturers in India, China and Europe.</p>
@@ -24,7 +24,7 @@
             <a href="{{ auth()->user()->isBuyer() ? route('buyer.rfqs') : (auth()->user()->isAdmin() ? route('admin.rfqs') : route('rfqs.index')) }}" 
                class="text-xs font-bold text-slate-500 hover:text-slate-800 flex items-center space-x-1.5">
                 <i class="fa-solid fa-arrow-left"></i>
-                <span>Back to RFQs List</span>
+                <span>Back to Requests List</span>
             </a>
         </div>
     @endif
@@ -144,7 +144,7 @@
 
             <button type="submit" class="w-full py-3.5 bg-brand-700 hover:bg-brand-800 text-white font-black rounded-xl text-sm transition shadow-lg shadow-brand-700/20 flex items-center justify-center space-x-2">
                 <i class="fa-solid fa-paper-plane"></i>
-                <span>Publish RFQ & Broadcast to Verified Manufacturers</span>
+                <span>Publish Requests & Broadcast to Verified Manufacturers</span>
             </button>
         </form>
     </div>

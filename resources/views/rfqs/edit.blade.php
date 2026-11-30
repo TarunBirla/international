@@ -10,10 +10,10 @@
     <div class="flex items-center justify-between">
         <a href="{{ route('buyer.rfqs') }}" class="text-xs font-bold text-slate-500 hover:text-slate-800 flex items-center space-x-1.5">
             <i class="fa-solid fa-arrow-left"></i>
-            <span>Back to My RFQs</span>
+            <span>Back to My Requests</span>
         </a>
 
-        <form action="{{ route('rfqs.destroy', $rfq->id) }}" method="POST" onsubmit="return confirm('Permanently delete RFQ #{{ $rfq->rfq_number }}?');">
+        <form action="{{ route('rfqs.destroy', $rfq->id) }}" method="POST" onsubmit="return confirm('Permanently delete  #{{ $rfq->rfq_number }}?');">
             @csrf
             @method('DELETE')
             <button type="submit" class="text-xs font-bold text-rose-600 hover:text-rose-700 flex items-center space-x-1.5 px-3 py-1.5 rounded-lg hover:bg-rose-50 transition">

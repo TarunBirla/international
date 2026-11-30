@@ -108,12 +108,12 @@
                     <a href="{{ route('buyer.rfqs') }}" 
                        class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('buyer.rfqs*') ? 'bg-sky-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         <i class="fa-solid fa-file-invoice-dollar w-4 text-center {{ request()->routeIs('buyer.rfqs*') ? 'text-sky-600' : 'text-slate-400' }}"></i>
-                        <span>RFQs</span>
+                        <span>Requests</span>
                     </a>
                     <a href="{{ route('rfqs.create') }}" 
                        class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition">
                         <i class="fa-solid fa-plus-circle w-4 text-center text-slate-400"></i>
-                        <span>Post RFQ</span>
+                        <span>Post Requests</span>
                     </a>
                     <a href="{{ route('buyer.quotations') }}" 
                        class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('buyer.quotations*') ? 'bg-sky-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
@@ -217,7 +217,7 @@
             <div class="flex items-center space-x-2 sm:space-x-3">
                 <a href="{{ route('rfqs.create') }}" class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold transition shadow-sm">
                     <i class="fa-solid fa-plus"></i>
-                    <span>+ Post RFQ</span>
+                    <span>+ Post Requests</span>
                 </a>
                 
                 <a href="{{ route('cart.index') }}" title="Procurement Cart" class="p-2 text-slate-500 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition relative">
