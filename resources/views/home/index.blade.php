@@ -146,31 +146,7 @@
                             <h3 class="font-bold text-slate-900 text-xs sm:text-sm hover:text-brand-700 transition leading-snug mb-2">
                                 <a href="{{ route('categories.show', $category->slug) }}" class="line-clamp-1">{{ $category->name }}</a>
                             </h3>
-
-                            <!-- 4 Subcategories with Image and Name -->
-                            <div class="space-y-1.5 pt-2 border-t border-slate-100">
-                                @forelse($category->subcategories->take(4) as $sub)
-                                    <a href="{{ route('products.index', ['category' => $sub->slug]) }}" 
-                                       class="flex items-center space-x-2 p-1 rounded-lg hover:bg-slate-50 transition group/sub">
-                                        <img src="{{ $sub->image_url }}" alt="{{ $sub->name }}" 
-                                             class="w-6 h-6 rounded-md object-cover flex-shrink-0 border border-slate-200 shadow-xs" 
-                                             loading="lazy">
-                                        <span class="text-[10px] sm:text-[11px] font-medium text-slate-700 group-hover/sub:text-brand-700 transition line-clamp-1">
-                                            {{ $sub->name }}
-                                        </span>
-                                    </a>
-                                @empty
-                                    <span class="text-[10px] text-slate-400 italic">Explore catalog &rarr;</span>
-                                @endforelse
-                            </div>
                         </div>
-                    </div>
-
-                    <div class="p-2.5 sm:p-3.5 pt-0">
-                        <a href="{{ route('categories.show', $category->slug) }}" class="inline-flex items-center text-[10px] sm:text-[11px] font-bold text-brand-700 hover:text-brand-800 transition">
-                            <span>View All</span>
-                            <i class="fa-solid fa-arrow-right text-[9px] sm:text-[10px] ml-1"></i>
-                        </a>
                     </div>
                 </div>
             @endforeach
