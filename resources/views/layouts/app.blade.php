@@ -221,6 +221,9 @@
                 <a href="{{ route('suppliers.index') }}" class="hover:text-brand-700 transition">
                     Suppliers
                 </a>
+                <a href="{{ route('about') }}" class="hover:text-brand-700 transition">
+                    About Us
+                </a>
                 
                 <a href="{{ route('shipping') }}" class="hover:text-brand-700 transition">
                     Shipping
