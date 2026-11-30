@@ -305,7 +305,7 @@
                     <span>Post Requirement</span>
                 </button>
                 <a href="{{ route('rfqs.index') }}" class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-800 transition flex items-center">
-                    <span>View All RFQs</span>
+                    <span>View All </span>
                     <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
                 </a>
             </div>

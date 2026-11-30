@@ -13,14 +13,14 @@
                 <div class="flex items-center space-x-2 text-xs text-slate-500 mb-2">
                     <a href="{{ route('home') }}" class="hover:text-brand-700">Home</a>
                     <span>/</span>
-                    <span class="text-slate-900 font-semibold">RFQs</span>
+                    <span class="text-slate-900 font-semibold"></span>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Open Requests for Quotation (RFQs)</h1>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Open Requests for Quotation</h1>
                 <p class="text-slate-600 text-xs sm:text-sm mt-1">Verified procurement requirements posted by industrial buyers and engineering contractors.</p>
             </div>
             <a href="{{ route('rfqs.create') }}" class="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-xs sm:text-sm transition shadow-md shadow-amber-500/20 flex items-center space-x-2">
                 <i class="fa-solid fa-file-pen"></i>
-                <span>Post A New RFQ</span>
+                <span>Post A New </span>
             </a>
         </div>
     </div>
@@ -33,7 +33,7 @@
     @if(auth()->user()->isBuyer() || auth()->user()->isAdmin())
     <a href="{{ route('rfqs.create') }}" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition shadow-sm flex items-center space-x-1.5">
         <i class="fa-solid fa-plus"></i>
-        <span>+ Post A New RFQ</span>
+        <span>+ Post A New </span>
     </a>
     @endif
 </div>
@@ -85,7 +85,7 @@
                     </div>
 
                     <a href="{{ route('rfqs.show', $rfq->id) }}" class="w-full sm:w-auto px-5 py-2.5 bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl text-xs transition text-center shadow-sm">
-                        View RFQ Details &rarr;
+                        View  Details &rarr;
                     </a>
                 </div>
             </div>
