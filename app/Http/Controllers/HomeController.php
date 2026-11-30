@@ -116,8 +116,13 @@ class HomeController extends Controller
             'buyers_count' => User::where('role', 'buyer')->count(),
             'countries_count' => 18,
         ];
+        $categoriesWithSubs = Category::with(['subcategories' => function ($q) {
+        $q->latest()->take(6);   // chahe to ->orderBy('sort_order')
+    }])
+    ->get();
 
         return view('home.index', compact(
+            'categoriesWithSubs',
             'coreCategories',
             'popularSubcategories',
             'topCities',
