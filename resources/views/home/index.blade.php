@@ -553,13 +553,17 @@
                             Details
                         </a>
 
-                        <!-- GET LATEST PRICE BUTTON (Opens Reusable RFQ Modal with Auto-Fill) -->
-                        <button type="button" 
-                                onclick="window.openRfqModal('{{ addslashes($product->name) }}')" 
-                                class="text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-black bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-sm transition flex items-center justify-center space-x-1 cursor-pointer">
-                            <i class="fa-solid fa-tag text-[9px] sm:text-[10px]"></i>
-                            <span>Get Best Price</span>
-                        </button>
+                         @if($product->direct_purchase_enabled && !$product->price_on_request)
+                                    <form action="{{ route('cart.add') }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                        <input type="hidden" name="quantity" value="{{ $product->moq }}">
+                                        <button type="submit" class="w-full text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white transition flex items-center justify-center space-x-1">
+                                            <i class="fa-solid fa-cart-plus text-[9px] sm:text-[10px]"></i>
+                                            <span>Buy</span>
+                                        </button>
+                                    </form>
+                                @else
                     </div>
                 </div>
             @endforeach
