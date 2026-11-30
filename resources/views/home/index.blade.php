@@ -278,11 +278,10 @@
      SECTION 3: RECENT BUYER REQUIREMENTS (RFQs)
      Signature IndiaMART "Recent Buy Leads" Section
 ========================================== -->
-@if(isset($recentRfqs) && $recentRfqs->count() > 0)
+<!-- @if(isset($recentRfqs) && $recentRfqs->count() > 0)
 <section class="py-10 sm:py-12 bg-white border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        <!-- Section Header -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-8 gap-3">
             <div>
                 <div class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 mb-1">
@@ -311,12 +310,10 @@
             </div>
         </div>
 
-        <!-- RFQs Cards Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             @foreach($recentRfqs as $rfq)
                 <div class="bg-white rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-lg transition p-4 sm:p-5 flex flex-col justify-between group relative overflow-hidden">
                     
-                    <!-- Top Status Strip -->
                     <div class="flex items-center justify-between mb-3 text-[10px] font-semibold">
                         <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center space-x-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
@@ -327,25 +324,21 @@
                         </span>
                     </div>
 
-                    <!-- Content -->
                     <div class="space-y-2 mb-4">
                         <h3 class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug group-hover:text-brand-700 transition line-clamp-1">
                             {{ $rfq->product_name }}
                         </h3>
 
-                        <!-- Quantity Badge -->
                         <div class="inline-flex items-center space-x-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100 text-xs text-slate-800 font-bold">
                             <i class="fa-solid fa-box text-slate-400 text-[10px]"></i>
                             <span>Qty: {{ number_format($rfq->quantity) }} {{ $rfq->unit }}</span>
                         </div>
 
-                        <!-- Destination -->
                         <p class="text-[11px] text-slate-500 flex items-center truncate">
                             <i class="fa-solid fa-location-dot text-rose-500 mr-1.5 text-xs"></i>
                             <span>Destination: <strong class="text-slate-700">{{ $rfq->destination_country ?? 'United Kingdom' }}</strong></span>
                         </p>
 
-                        <!-- Excerpt -->
                         @if($rfq->technical_specifications)
                             <p class="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
                                 {{ Str::limit($rfq->technical_specifications, 90) }}
@@ -353,7 +346,6 @@
                         @endif
                     </div>
 
-                    <!-- Action: "Post Similar Requirement" (pre-fills modal) -->
                     <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                         <a href="{{ route('rfqs.show', $rfq->id) }}" class="text-[11px] font-bold text-slate-600 hover:text-brand-700 transition">
                             View Lead &rarr;
@@ -372,7 +364,7 @@
 
     </div>
 </section>
-@endif
+@endif -->
 
 <!-- ==========================================
      SECTION 4: CORE PRODUCT CATEGORIES GRID (IndiaMART 5-Column Grid)
