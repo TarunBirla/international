@@ -174,10 +174,12 @@
                     <span>Send Direct Product Enquiry</span>
                 </a>
 
-                <a href="{{ route('rfqs.create') }}?product={{ urlencode($product->name) }}" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition flex items-center justify-center space-x-2">
+                <button type="button" 
+                        onclick="window.openRfqModal('{{ addslashes($product->name) }}')" 
+                        class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition flex items-center justify-center space-x-2 cursor-pointer">
                     <i class="fa-solid fa-file-pen"></i>
-                    <span>Post Custom RFQ for Similar Items</span>
-                </a>
+                    <span>Request Price / Post Custom RFQ</span>
+                </button>
             </div>
 
             <!-- Supplier Profile Card -->

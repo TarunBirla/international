@@ -213,9 +213,11 @@
                                         </button>
                                     </form>
                                 @else
-                                    <a href="{{ route('products.show', $product->slug) }}#enquiry" class="text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition">
-                                        Enquire
-                                    </a>
+                                    <button type="button" 
+                                            onclick="window.openRfqModal('{{ addslashes($product->name) }}')" 
+                                            class="text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer">
+                                        Get Latest Price
+                                    </button>
                                 @endif
                             </div>
                         </div>

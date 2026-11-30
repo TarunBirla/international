@@ -69,6 +69,7 @@ Route::get('/suppliers/{slug}', [SupplierController::class, 'show'])->name('supp
 // RFQ Public / Shared Views
 Route::get('/rfqs', [RfqController::class, 'index'])->name('rfqs.index');
 Route::get('/rfqs/{id}', [RfqController::class, 'show'])->name('rfqs.show');
+Route::post('/rfq/store', [RfqController::class, 'store'])->name('rfqs.store');
 
 // UK Import Duty & Landed Cost Calculator
 Route::get('/import-duty-calculator', [LandedCostCalculatorController::class, 'index'])->name('calculator.index');
@@ -104,7 +105,6 @@ Route::middleware(['auth'])->group(function () {
 
     // RFQ Creation & Management
     Route::get('/rfq/create', [RfqController::class, 'create'])->name('rfqs.create');
-    Route::post('/rfq/store', [RfqController::class, 'store'])->name('rfqs.store');
     Route::get('/rfqs/{id}/edit', [RfqController::class, 'edit'])->name('rfqs.edit');
     Route::put('/rfqs/{id}', [RfqController::class, 'update'])->name('rfqs.update');
     Route::delete('/rfqs/{id}', [RfqController::class, 'destroy'])->name('rfqs.destroy');

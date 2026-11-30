@@ -1,135 +1,272 @@
 @extends('layouts.app')
 
-@section('title', 'Mart — B2B Marketplace & Online Sourcing')
+@section('title', 'Mart — B2B Marketplace & Online Sourcing (IndiaMART Style)')
 
 @section('content')
 
-<!-- Hero Section: IndiaMART Style Sourcing & Quick RFQ -->
-<section class="relative bg-white border-b border-slate-100 py-8 sm:py-10 md:py-14">
+<!-- ==========================================
+     SECTION 1: HERO AREA (Left Category Sidebar + Hero Banner)
+     IndiaMART Signature Layout
+========================================== -->
+<section class="bg-slate-50 border-b border-slate-200/80 py-5 sm:py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             
-            <!-- Left 7 Cols: Value Proposition & Search Bar -->
-            <div class="lg:col-span-7 space-y-4 sm:space-y-6">
-                <div class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Simple & Verified B2B Sourcing</span>
-                </div>
-
-                <h1 class="text-2xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-                    Find & Buy Products from <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-700 via-blue-600 to-indigo-700">Verified Manufacturers</span>
-                </h1>
-
-                <p class="text-slate-600 text-xs sm:text-base leading-relaxed max-w-2xl">
-                    Mart connects wholesale buyers directly with manufacturers and verified suppliers. Post your requirement, get instant quotations, and buy quality products at factory prices.
-                </p>
-
-                <!-- Search Box (Mobile Stack, Desktop Inline) -->
-                <div class="bg-white p-2 sm:p-2.5 rounded-2xl shadow-lg border border-slate-200">
-                    <form action="{{ route('products.index') }}" method="GET" class="flex flex-col sm:flex-row gap-2">
-                        <div class="flex-1 flex items-center px-3 py-1.5 sm:px-3.5 sm:py-2.5 bg-slate-50 rounded-xl">
-                            <i class="fa-solid fa-magnifying-glass text-slate-400 mr-2 text-xs sm:text-sm"></i>
-                            <input type="text" name="q" placeholder="Enter product, machinery, material..." class="w-full py-2 bg-transparent text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none">
+            <!-- Left Category Sidebar (Desktop Only) -->
+            <div class="hidden lg:block lg:col-span-3">
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                    
+                    <!-- Sidebar Header -->
+                    <div class="px-4 py-3 bg-gradient-to-r from-slate-900 to-brand-900 text-white flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-bars-staggered text-amber-400 text-sm"></i>
+                            <span class="font-extrabold text-xs uppercase tracking-wider">Top Categories</span>
                         </div>
-                        <select name="country" class="px-3 py-2.5 bg-slate-50 rounded-xl text-xs font-semibold text-slate-700 border-none focus:outline-none cursor-pointer">
-                            <option value="">All Locations</option>
-                            <option value="India">🇮🇳 India</option>
-                            <option value="China">🇨🇳 China</option>
-                            <option value="Germany">🇩🇪 Germany</option>
-                            <option value="United Kingdom">🇬🇧 UK</option>
-                        </select>
-                        <button type="submit" class="px-5 py-2.5 sm:py-3 bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl text-xs sm:text-sm transition shadow-md shadow-brand-700/20 flex items-center justify-center space-x-1.5">
-                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
-                            <span>Search</span>
-                        </button>
-                    </form>
-                </div>
+                        <a href="{{ route('categories.index') }}" class="text-[10px] text-slate-300 hover:text-white transition font-medium">
+                            All &rarr;
+                        </a>
+                    </div>
 
-                <!-- Trust Badges -->
-                <div class="pt-1 flex flex-wrap items-center gap-4 sm:gap-6 text-[11px] sm:text-xs text-slate-600 font-semibold">
-                    <div class="flex items-center space-x-1.5">
-                        <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
-                        <span>Verified Manufacturers</span>
+                    <!-- Category Items List with Hover Flyout -->
+                    <nav class="divide-y divide-slate-100 text-xs">
+                        @php
+                            $sidebarCategories = isset($allParentCategories) && $allParentCategories->count() > 0 
+                                ? $allParentCategories->take(10) 
+                                : $coreCategories->take(10);
+                        @endphp
+
+                        @foreach($sidebarCategories as $cat)
+                            <div class="relative group/menu">
+                                <a href="{{ route('categories.show', $cat->slug) }}" 
+                                   class="flex items-center justify-between px-3.5 py-2.5 text-slate-700 hover:text-brand-700 hover:bg-brand-50/60 transition group-hover/menu:text-brand-700">
+                                    <div class="flex items-center space-x-2.5 min-w-0 pr-2">
+                                        <div class="w-6 h-6 rounded-md bg-slate-100 flex-shrink-0 overflow-hidden border border-slate-200 flex items-center justify-center">
+                                            @if($cat->image_url)
+                                                <img src="{{ $cat->image_url }}" alt="{{ $cat->name }}" class="w-full h-full object-cover">
+                                            @else
+                                                <i class="fa-solid fa-cube text-[10px] text-slate-400"></i>
+                                            @endif
+                                        </div>
+                                        <span class="font-bold text-[11px] sm:text-xs truncate text-slate-800 group-hover/menu:text-brand-700">
+                                            {{ $cat->name }}
+                                        </span>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right text-[9px] text-slate-300 group-hover/menu:text-brand-600 transition group-hover/menu:translate-x-0.5"></i>
+                                </a>
+
+                                <!-- Flyout Subcategories Popup on Hover -->
+                                @if($cat->subcategories && $cat->subcategories->count() > 0)
+                                    <div class="absolute left-full top-0 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 hidden group-hover/menu:block z-50 -ml-1">
+                                        <div class="px-2 pb-2 mb-2 border-b border-slate-100 flex items-center justify-between">
+                                            <span class="font-bold text-xs text-slate-900">{{ $cat->name }}</span>
+                                            <a href="{{ route('categories.show', $cat->slug) }}" class="text-[10px] font-bold text-brand-700 hover:underline">View All</a>
+                                        </div>
+                                        <div class="space-y-1 max-h-72 overflow-y-auto">
+                                            @foreach($cat->subcategories->take(8) as $sub)
+                                                <a href="{{ route('products.index', ['category' => $sub->slug]) }}" 
+                                                   class="flex items-center space-x-2 p-1.5 rounded-lg hover:bg-slate-50 text-slate-700 hover:text-brand-700 text-xs transition">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                                                    <span class="truncate">{{ $sub->name }}</span>
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+                    </nav>
+
+                    <!-- Sidebar Footer -->
+                    <div class="p-2.5 bg-slate-50/80 border-t border-slate-100 text-center">
+                        <a href="{{ route('categories.index') }}" class="text-[11px] font-extrabold text-brand-700 hover:text-brand-800 transition inline-flex items-center">
+                            <span>Browse All 500+ Categories</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] ml-1.5"></i>
+                        </a>
                     </div>
-                    <div class="flex items-center space-x-1.5">
-                        <i class="fa-solid fa-tags text-brand-600 text-sm"></i>
-                        <span>Direct Factory Rates</span>
-                    </div>
-                    <div class="flex items-center space-x-1.5">
-                        <i class="fa-solid fa-shield-halved text-blue-600 text-sm"></i>
-                        <span>Safe Trade Protection</span>
-                    </div>
+
                 </div>
             </div>
 
-            <!-- Right 5 Cols: Quick RFQ Box (Post Requirement) -->
-            <div class="lg:col-span-5">
-                <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-xl border border-slate-200 relative overflow-hidden">
-                    <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-brand-600 to-blue-600"></div>
+            <!-- Right Hero Banner (Desktop: 9 Cols, Mobile: Full Width) -->
+            <div class="lg:col-span-9 space-y-4">
+                
+                <!-- Main Visual Banner -->
+                <div class="relative bg-gradient-to-br from-brand-900 via-brand-800 to-slate-900 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-10 text-white shadow-xl overflow-hidden border border-slate-700/50">
                     
-                    <div class="flex items-center justify-between mb-3 sm:mb-4">
-                        <div>
-                            <span class="text-[10px] sm:text-xs font-bold text-emerald-600 uppercase tracking-wider block">Fast Free Quote</span>
-                            <h2 class="text-lg sm:text-xl font-black text-slate-900">Post Your Requirement</h2>
+                    <!-- Decorative Background Patterns -->
+                    <div class="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-brand-500/10 blur-3xl pointer-events-none"></div>
+                    <div class="absolute -left-20 -top-20 w-80 h-80 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
+
+                    <div class="relative z-10 max-w-3xl space-y-4 sm:space-y-5">
+                        
+                        <!-- Top Trust Pill -->
+                        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold bg-white/10 backdrop-blur-md text-amber-300 border border-white/15">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span>Direct Sourcing from 50,000+ Verified Global Manufacturers</span>
                         </div>
-                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base sm:text-lg">
-                            <i class="fa-solid fa-bolt"></i>
+
+                        <!-- Main Headline -->
+                        <h1 class="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
+                            Source Products at <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-amber-300">Factory Rates</span> Directly
+                        </h1>
+
+                        <!-- Sub-text -->
+                        <p class="text-xs sm:text-base text-slate-300 leading-relaxed max-w-2xl font-normal">
+                            Post your requirement once. Receive customized price quotations directly from verified factories across India, China, Europe & UK.
+                        </p>
+
+                        <!-- IndiaMART-Style Big Search Bar -->
+                        <div class="bg-white p-2 rounded-2xl shadow-2xl border border-slate-100">
+                            <form action="{{ route('products.index') }}" method="GET" class="flex flex-col sm:flex-row gap-2">
+                                
+                                <!-- Category Dropdown -->
+                                <select name="category" class="bg-slate-50 text-slate-700 text-xs font-bold px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none cursor-pointer sm:max-w-[170px]">
+                                    <option value="">All Categories</option>
+                                    @if(isset($coreCategories))
+                                        @foreach($coreCategories as $cat)
+                                            <option value="{{ $cat->slug }}">{{ $cat->name }}</option>
+                                        @endforeach
+                                    @endif
+                                </select>
+
+                                <!-- Country Dropdown -->
+                                <select name="country" class="bg-slate-50 text-slate-700 text-xs font-bold px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none cursor-pointer sm:max-w-[140px]">
+                                    <option value="">All Locations</option>
+                                    <option value="India">🇮🇳 India</option>
+                                    <option value="China">🇨🇳 China</option>
+                                    <option value="Germany">🇩🇪 Germany</option>
+                                    <option value="United Kingdom">🇬🇧 UK</option>
+                                </select>
+
+                                <!-- Query Input -->
+                                <div class="flex-1 flex items-center px-3.5 py-2 bg-slate-50 rounded-xl border border-slate-200 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100 transition">
+                                    <i class="fa-solid fa-magnifying-glass text-slate-400 mr-2 text-xs"></i>
+                                    <input type="text" 
+                                           name="q" 
+                                           placeholder="Enter product, machinery, material or HS code..." 
+                                           class="w-full bg-transparent text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none">
+                                </div>
+
+                                <!-- Search Submit Button -->
+                                <button type="submit" class="px-5 py-2.5 sm:py-3 bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl text-xs sm:text-sm transition shadow-md shadow-brand-700/20 flex items-center justify-center space-x-1.5 cursor-pointer">
+                                    <span>Search</span>
+                                </button>
+                            </form>
                         </div>
+
+                        <!-- CTA Row with Prominent "Post Your Requirement" Button -->
+                        <div class="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
+                            
+                            <!-- THE HERO "POST REQUIREMENT" BUTTON (Opens Modal) -->
+                            <button type="button" 
+                                    onclick="window.openRfqModal()" 
+                                    class="px-5 sm:px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-white font-black text-xs sm:text-sm shadow-xl shadow-orange-500/30 hover:shadow-orange-500/50 transition transform hover:scale-[1.02] active:scale-95 flex items-center space-x-2 cursor-pointer">
+                                <i class="fa-solid fa-file-pen text-sm"></i>
+                                <span>Post Your Requirement</span>
+                                <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] bg-white/25 uppercase font-bold tracking-wider">Free</span>
+                            </button>
+
+                            <!-- Secondary Suppliers Link -->
+                            <a href="{{ route('suppliers.index') }}" 
+                               class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm backdrop-blur-md transition flex items-center space-x-2 border border-white/15">
+                                <i class="fa-solid fa-industry text-slate-300"></i>
+                                <span>Browse Verified Suppliers</span>
+                            </a>
+                        </div>
+
+                        <!-- Trending Sourcing Tags -->
+                        <div class="pt-1 flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] text-slate-300">
+                            <span class="font-bold text-slate-400">Popular:</span>
+                            <a href="{{ route('products.index', ['q' => 'CNC Lathe']) }}" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 transition">CNC Lathe</a>
+                            <a href="{{ route('products.index', ['q' => 'Solar Inverter']) }}" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 transition">Solar Inverter</a>
+                            <a href="{{ route('products.index', ['q' => 'Hydraulic Valve']) }}" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 transition">Hydraulic Valves</a>
+                            <a href="{{ route('products.index', ['q' => 'Packaging Boxes']) }}" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 transition">Packaging Boxes</a>
+                            <a href="{{ route('products.index', ['q' => 'Steel Fasteners']) }}" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 transition">Steel Fasteners</a>
+                        </div>
+
+                        <!-- 3 Trust Points -->
+                        <div class="pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 text-xs font-bold text-slate-200">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+                                <span>Verified Manufacturers</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-tags text-amber-400 text-sm"></i>
+                                <span>Direct Wholesale Prices</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-shield-halved text-sky-400 text-sm"></i>
+                                <span>Secure Trade Protection</span>
+                            </div>
+                        </div>
+
                     </div>
-                    
-                    <p class="text-[11px] sm:text-xs text-slate-500 mb-4 sm:mb-5">
-                        Tell us what you need. Receive quotations directly from verified suppliers.
-                    </p>
+                </div>
 
-                    <form action="{{ route('rfqs.store') }}" method="POST" class="space-y-3">
-                        @csrf
-                        <div>
-                            <label class="block text-[11px] sm:text-xs font-bold text-slate-700 mb-1">Product Name <span class="text-rose-500">*</span></label>
-                            <input type="text" name="product_name" required placeholder="e.g. Hydraulic Press, Solar Panel, TMT Steel..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                        </div>
+            </div>
 
-                        <div class="grid grid-cols-2 gap-2 sm:gap-3">
-                            <div>
-                                <label class="block text-[11px] sm:text-xs font-bold text-slate-700 mb-1">Quantity <span class="text-rose-500">*</span></label>
-                                <input type="number" name="quantity" min="1" required placeholder="10" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] sm:text-xs font-bold text-slate-700 mb-1">Unit</label>
-                                <select name="unit" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                                    <option value="Pieces">Pieces</option>
-                                    <option value="Units">Units</option>
-                                    <option value="Sets">Sets</option>
-                                    <option value="Metric Tons">Metric Tons</option>
-                                    <option value="Bundles">Bundles</option>
-                                </select>
-                            </div>
-                        </div>
+        </div>
 
-                        <div>
-                            <label class="block text-[11px] sm:text-xs font-bold text-slate-700 mb-1">Requirements / Details</label>
-                            <textarea name="technical_specifications" rows="2" required placeholder="Describe material grade, size, power or delivery requirements..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
-                        </div>
+    </div>
+</section>
 
-                        <div class="grid grid-cols-2 gap-2 sm:gap-3">
-                            <div>
-                                <label class="block text-[11px] sm:text-xs font-bold text-slate-700 mb-1">Currency</label>
-                                <select name="currency" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                                    <option value="GBP">GBP (£)</option>
-                                    <option value="USD">USD ($)</option>
-                                    <option value="EUR">EUR (€)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] sm:text-xs font-bold text-slate-700 mb-1">Destination</label>
-                                <input type="text" name="destination_country" value="United Kingdom" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                            </div>
-                        </div>
+<!-- ==========================================
+     SECTION 2: STATS STRIP (IndiaMART Style Metric Counters)
+========================================== -->
+<section class="py-6 sm:py-8 bg-white border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+            
+            <!-- Stat 1: Verified Suppliers -->
+            <div class="flex items-center space-x-3 sm:space-x-4 p-3 sm:p-4 rounded-2xl bg-slate-50/80 border border-slate-100">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
+                    <i class="fa-solid fa-industry"></i>
+                </div>
+                <div>
+                    <span class="text-lg sm:text-2xl font-black text-slate-900 block leading-tight">
+                        {{ isset($stats['suppliers_count']) && $stats['suppliers_count'] > 0 ? number_format($stats['suppliers_count']) . '+' : '150,000+' }}
+                    </span>
+                    <span class="text-[11px] sm:text-xs text-slate-500 font-semibold">Verified Suppliers</span>
+                </div>
+            </div>
 
-                        <button type="submit" class="w-full py-2.5 sm:py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs sm:text-sm transition shadow-md shadow-emerald-600/25 flex items-center justify-center space-x-2">
-                            <i class="fa-solid fa-paper-plane"></i>
-                            <span>Submit Requirement</span>
-                        </button>
-                    </form>
+            <!-- Stat 2: Active Buyers -->
+            <div class="flex items-center space-x-3 sm:space-x-4 p-3 sm:p-4 rounded-2xl bg-slate-50/80 border border-slate-100">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div>
+                    <span class="text-lg sm:text-2xl font-black text-slate-900 block leading-tight">
+                        {{ isset($stats['buyers_count']) && $stats['buyers_count'] > 0 ? number_format($stats['buyers_count']) . '+' : '2.4M+' }}
+                    </span>
+                    <span class="text-[11px] sm:text-xs text-slate-500 font-semibold">Active Global Buyers</span>
+                </div>
+            </div>
+
+            <!-- Stat 3: Listed Products -->
+            <div class="flex items-center space-x-3 sm:space-x-4 p-3 sm:p-4 rounded-2xl bg-slate-50/80 border border-slate-100">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                </div>
+                <div>
+                    <span class="text-lg sm:text-2xl font-black text-slate-900 block leading-tight">
+                        {{ isset($stats['products_count']) && $stats['products_count'] > 0 ? number_format($stats['products_count']) . '+' : '12M+' }}
+                    </span>
+                    <span class="text-[11px] sm:text-xs text-slate-500 font-semibold">Wholesale Products</span>
+                </div>
+            </div>
+
+            <!-- Stat 4: Sourcing Hubs -->
+            <div class="flex items-center space-x-3 sm:space-x-4 p-3 sm:p-4 rounded-2xl bg-slate-50/80 border border-slate-100">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
+                    <i class="fa-solid fa-earth-americas"></i>
+                </div>
+                <div>
+                    <span class="text-lg sm:text-2xl font-black text-slate-900 block leading-tight">
+                        {{ isset($stats['countries_count']) ? $stats['countries_count'] . '+ Countries' : '80+ Hubs' }}
+                    </span>
+                    <span class="text-[11px] sm:text-xs text-slate-500 font-semibold">Global Trade Corridors</span>
                 </div>
             </div>
 
@@ -137,12 +274,115 @@
     </div>
 </section>
 
-<!-- Section 2: Core Product Categories (Image + Name + 4 Subcategories) -->
-<section class="py-12 bg-white border-b border-slate-100">
+<!-- ==========================================
+     SECTION 3: RECENT BUYER REQUIREMENTS (RFQs)
+     Signature IndiaMART "Recent Buy Leads" Section
+========================================== -->
+@if(isset($recentRfqs) && $recentRfqs->count() > 0)
+<section class="py-10 sm:py-12 bg-white border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Section Header -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-8 gap-3">
+            <div>
+                <div class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 mb-1">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span>Live Procurement Marketplace</span>
+                </div>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                    Recent Buyer Requirements
+                </h2>
+                <p class="text-slate-500 text-xs sm:text-sm mt-0.5">
+                    Live RFQs posted by verified wholesale buyers worldwide. Verified suppliers send quotations directly.
+                </p>
+            </div>
+            
+            <div class="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
+                <button type="button" 
+                        onclick="window.openRfqModal()" 
+                        class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition flex items-center space-x-1.5 cursor-pointer">
+                    <i class="fa-solid fa-file-pen text-xs"></i>
+                    <span>Post Requirement</span>
+                </button>
+                <a href="{{ route('rfqs.index') }}" class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-800 transition flex items-center">
+                    <span>View All RFQs</span>
+                    <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- RFQs Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            @foreach($recentRfqs as $rfq)
+                <div class="bg-white rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-lg transition p-4 sm:p-5 flex flex-col justify-between group relative overflow-hidden">
+                    
+                    <!-- Top Status Strip -->
+                    <div class="flex items-center justify-between mb-3 text-[10px] font-semibold">
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center space-x-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                            <span>Open for Quotes</span>
+                        </span>
+                        <span class="text-slate-400">
+                            {{ $rfq->created_at ? $rfq->created_at->diffForHumans() : 'Recently' }}
+                        </span>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="space-y-2 mb-4">
+                        <h3 class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug group-hover:text-brand-700 transition line-clamp-1">
+                            {{ $rfq->product_name }}
+                        </h3>
+
+                        <!-- Quantity Badge -->
+                        <div class="inline-flex items-center space-x-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100 text-xs text-slate-800 font-bold">
+                            <i class="fa-solid fa-box text-slate-400 text-[10px]"></i>
+                            <span>Qty: {{ number_format($rfq->quantity) }} {{ $rfq->unit }}</span>
+                        </div>
+
+                        <!-- Destination -->
+                        <p class="text-[11px] text-slate-500 flex items-center truncate">
+                            <i class="fa-solid fa-location-dot text-rose-500 mr-1.5 text-xs"></i>
+                            <span>Destination: <strong class="text-slate-700">{{ $rfq->destination_country ?? 'United Kingdom' }}</strong></span>
+                        </p>
+
+                        <!-- Excerpt -->
+                        @if($rfq->technical_specifications)
+                            <p class="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
+                                {{ Str::limit($rfq->technical_specifications, 90) }}
+                            </p>
+                        @endif
+                    </div>
+
+                    <!-- Action: "Post Similar Requirement" (pre-fills modal) -->
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <a href="{{ route('rfqs.show', $rfq->id) }}" class="text-[11px] font-bold text-slate-600 hover:text-brand-700 transition">
+                            View Lead &rarr;
+                        </a>
+                        <button type="button" 
+                                onclick="window.openRfqModal('{{ addslashes($rfq->product_name) }}')" 
+                                class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-extrabold text-[11px] transition flex items-center space-x-1 cursor-pointer">
+                            <i class="fa-solid fa-copy text-[10px]"></i>
+                            <span>Post Similar</span>
+                        </button>
+                    </div>
+
+                </div>
+            @endforeach
+        </div>
+
+    </div>
+</section>
+@endif
+
+<!-- ==========================================
+     SECTION 4: CORE PRODUCT CATEGORIES GRID (IndiaMART 5-Column Grid)
+========================================== -->
+<section class="py-12 bg-slate-50/60 border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 gap-3">
             <div>
-                <span class="text-xs font-bold text-brand-700 uppercase tracking-wider block">Browse by Industry</span>
+                <span class="text-xs font-bold text-brand-700 uppercase tracking-wider block">Browse by Industry Sectors</span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Core Product Categories</h2>
                 <p class="text-slate-500 text-xs sm:text-sm mt-1">Explore verified industry sectors for all your wholesale requirements.</p>
             </div>
@@ -202,9 +442,11 @@
     </div>
 </section>
 
-<!-- Section 2.1: Popular Subcategories (8-12 Cards: Image + Name) -->
+<!-- ==========================================
+     SECTION 4.1: POPULAR SUBCATEGORIES CARDS
+========================================== -->
 @if(isset($popularSubcategories) && $popularSubcategories->count() > 0)
-<section class="py-10 sm:py-12 bg-slate-50/70 border-b border-slate-100">
+<section class="py-10 sm:py-12 bg-white border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-8 gap-2 sm:gap-3">
             <div>
@@ -218,7 +460,7 @@
             </a>
         </div>
 
-        <!-- 8-12 Cards Grid: 2 cols mobile, 6 cols desktop -->
+        <!-- 8-12 Cards Grid: 2 cols mobile, 5 cols desktop -->
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4">
             @foreach($popularSubcategories as $sub)
                 <a href="{{ route('products.index', ['category' => $sub->slug]) }}" 
@@ -238,51 +480,16 @@
 </section>
 @endif
 
-<!-- Section 2.2: Top Cities (8-10 Cards: Image + Name) -->
-@if(isset($topCities) && $topCities->count() > 0)
-<section class="py-10 sm:py-12 bg-white border-b border-slate-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-8 gap-2 sm:gap-3">
-            <div>
-                <span class="text-[10px] sm:text-xs font-bold text-brand-700 uppercase tracking-wider block">Global Manufacturing Hubs</span>
-                <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Top Sourcing Cities</h2>
-                <p class="text-slate-500 text-xs sm:text-sm mt-0.5 sm:mt-1">Connect with industrial clusters and manufacturers in prime trade centers.</p>
-            </div>
-            <a href="{{ route('suppliers.index') }}" class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-800 transition flex items-center">
-                <span>View All Hubs</span>
-                <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
-            </a>
-        </div>
-
-        <!-- 8-10 Cards Grid: 2 cols mobile, 5 cols desktop -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4">
-            @foreach($topCities as $city)
-                <a href="{{ route('products.index', ['city' => $city->slug]) }}" 
-                   class="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-brand-500 hover:shadow-md transition">
-                    <div class="aspect-[4/3] bg-slate-100 overflow-hidden relative">
-                        <img src="{{ $city->image_url }}" alt="{{ $city->name }}" 
-                             class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                             loading="lazy">
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-black/20 to-transparent"></div>
-                        <div class="absolute bottom-2 left-2.5 right-2.5 text-white">
-                            <h3 class="font-extrabold text-xs sm:text-sm text-white drop-shadow-sm group-hover:text-blue-200 transition truncate">{{ $city->name }}</h3>
-                            <p class="text-[10px] sm:text-[11px] text-slate-200 font-medium drop-shadow-xs truncate">{{ $city->country }}</p>
-                        </div>
-                    </div>
-                </a>
-            @endforeach
-        </div>
-    </div>
-</section>
-@endif
-
-<!-- Section 3: Featured Products Grid -->
-<section class="py-10 sm:py-12 bg-white border-b border-slate-200">
+<!-- ==========================================
+     SECTION 5: FEATURED PRODUCTS (With "Get Latest Price" Modal Trigger)
+========================================== -->
+<section class="py-10 sm:py-12 bg-slate-50/70 border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-8 gap-2 sm:gap-3">
             <div>
                 <span class="text-[10px] sm:text-xs font-bold text-brand-700 uppercase tracking-wider block">Verified Listings</span>
                 <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Featured Products</h2>
+                <p class="text-slate-500 text-xs sm:text-sm mt-0.5">Click "Get Latest Price" to receive direct quotes from manufacturers.</p>
             </div>
             <a href="{{ route('products.index') }}" class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-800 transition flex items-center">
                 <span>View All Products</span>
@@ -301,7 +508,7 @@
                                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                                  loading="lazy">
                             
-                            <!-- Origin Country Badge (Fixed Country Flag & Name) -->
+                            <!-- Origin Country Badge -->
                             <div class="absolute top-1.5 left-1.5 bg-white/95 backdrop-blur-sm px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold text-slate-800 shadow-xs flex items-center space-x-1">
                                 <span>{{ $product->country_flag }}</span>
                                 <span class="hidden sm:inline">{{ $product->origin_country }}</span>
@@ -340,27 +547,19 @@
                         </div>
                     </div>
 
-                    <!-- Card Actions -->
+                    <!-- Card Actions: IndiaMART Style "Get Latest Price" + Details -->
                     <div class="p-2.5 sm:p-3.5 pt-0 grid grid-cols-2 gap-1.5 sm:gap-2">
                         <a href="{{ route('products.show', $product->slug) }}" class="text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
                             Details
                         </a>
 
-                        @if($product->direct_purchase_enabled && !$product->price_on_request)
-                            <form action="{{ route('cart.add') }}" method="POST">
-                                @csrf
-                                <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                <input type="hidden" name="quantity" value="{{ $product->moq }}">
-                                <button type="submit" class="w-full text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white transition flex items-center justify-center space-x-1">
-                                    <i class="fa-solid fa-cart-plus text-[9px] sm:text-[10px]"></i>
-                                    <span>Buy</span>
-                                </button>
-                            </form>
-                        @else
-                            <a href="{{ route('products.show', $product->slug) }}#enquiry" class="text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
-                                Enquire
-                            </a>
-                        @endif
+                        <!-- GET LATEST PRICE BUTTON (Opens Reusable RFQ Modal with Auto-Fill) -->
+                        <button type="button" 
+                                onclick="window.openRfqModal('{{ addslashes($product->name) }}')" 
+                                class="text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-black bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-sm transition flex items-center justify-center space-x-1 cursor-pointer">
+                            <i class="fa-solid fa-tag text-[9px] sm:text-[10px]"></i>
+                            <span>Get Best Price</span>
+                        </button>
                     </div>
                 </div>
             @endforeach
@@ -368,8 +567,50 @@
     </div>
 </section>
 
-<!-- Section 4: How Mart Works (3 Simple Steps) -->
-<section class="py-12 bg-white border-b border-slate-100">
+<!-- ==========================================
+     SECTION 6: TOP SOURCING CITIES & HUBS
+========================================== -->
+@if(isset($topCities) && $topCities->count() > 0)
+<section class="py-10 sm:py-12 bg-white border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-8 gap-2 sm:gap-3">
+            <div>
+                <span class="text-[10px] sm:text-xs font-bold text-brand-700 uppercase tracking-wider block">Global Manufacturing Hubs</span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Top Sourcing Cities</h2>
+                <p class="text-slate-500 text-xs sm:text-sm mt-0.5 sm:mt-1">Connect with industrial clusters and manufacturers in prime trade centers.</p>
+            </div>
+            <a href="{{ route('suppliers.index') }}" class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-800 transition flex items-center">
+                <span>View All Hubs</span>
+                <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
+            </a>
+        </div>
+
+        <!-- 8-10 Cards Grid: 2 cols mobile, 5 cols desktop -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4">
+            @foreach($topCities as $city)
+                <a href="{{ route('products.index', ['city' => $city->slug]) }}" 
+                   class="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-brand-500 hover:shadow-md transition">
+                    <div class="aspect-[4/3] bg-slate-100 overflow-hidden relative">
+                        <img src="{{ $city->image_url }}" alt="{{ $city->name }}" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                             loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-black/20 to-transparent"></div>
+                        <div class="absolute bottom-2 left-2.5 right-2.5 text-white">
+                            <h3 class="font-extrabold text-xs sm:text-sm text-white drop-shadow-sm group-hover:text-blue-200 transition truncate">{{ $city->name }}</h3>
+                            <p class="text-[10px] sm:text-[11px] text-slate-200 font-medium drop-shadow-xs truncate">{{ $city->country }}</p>
+                        </div>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+<!-- ==========================================
+     SECTION 7: HOW IT WORKS (3 Simple Steps)
+========================================== -->
+<section class="py-12 sm:py-16 bg-slate-50/70 border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-xl mx-auto mb-10">
             <span class="text-xs font-bold text-brand-700 uppercase tracking-wider block">Simple Process</span>
@@ -378,56 +619,73 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center space-y-3">
-                <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 text-xl font-black flex items-center justify-center mx-auto">
+            
+            <!-- Step 1 -->
+            <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200 shadow-sm text-center space-y-3 relative">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 text-xl font-black flex items-center justify-center mx-auto shadow-xs">
                     1
                 </div>
-                <h3 class="font-bold text-slate-900 text-base">Search or Post Requirement</h3>
+                <h3 class="font-bold text-slate-900 text-base">Post Your Requirement</h3>
                 <p class="text-xs text-slate-500 leading-relaxed">
-                    Search from catalog products or fill the quick RFQ form with what you need and quantity.
+                    Click "Post Requirement" and enter your product name, estimated quantity, and delivery destination.
                 </p>
+                <div class="pt-2">
+                    <button type="button" 
+                            onclick="window.openRfqModal()" 
+                            class="text-xs font-extrabold text-amber-600 hover:text-amber-700 transition cursor-pointer">
+                        Post Requirement Now &rarr;
+                    </button>
+                </div>
             </div>
 
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center space-y-3">
-                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 text-xl font-black flex items-center justify-center mx-auto">
+            <!-- Step 2 -->
+            <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200 shadow-sm text-center space-y-3 relative">
+                <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 text-xl font-black flex items-center justify-center mx-auto shadow-xs">
                     2
                 </div>
-                <h3 class="font-bold text-slate-900 text-base">Get Verified Quotations</h3>
+                <h3 class="font-bold text-slate-900 text-base">Receive Verified Quotes</h3>
                 <p class="text-xs text-slate-500 leading-relaxed">
-                    Genuine manufacturers contact you directly with price quotes, technical details, and delivery terms.
+                    Verified manufacturers & suppliers review your lead and send direct competitive price quotations.
                 </p>
             </div>
 
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center space-y-3">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 text-xl font-black flex items-center justify-center mx-auto">
+            <!-- Step 3 -->
+            <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200 shadow-sm text-center space-y-3 relative">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 text-xl font-black flex items-center justify-center mx-auto shadow-xs">
                     3
                 </div>
-                <h3 class="font-bold text-slate-900 text-base">Connect & Deal Directly</h3>
+                <h3 class="font-bold text-slate-900 text-base">Compare & Deal Directly</h3>
                 <p class="text-xs text-slate-500 leading-relaxed">
-                    Compare offers, chat with sellers, finalize prices, and buy securely with full peace of mind.
+                    Compare supplier rates, verify credentials, discuss specifications, and close deals securely.
                 </p>
             </div>
+
         </div>
     </div>
 </section>
 
-<!-- Section 5: Call to Action (Buyer / Seller) -->
+<!-- ==========================================
+     SECTION 8: CTA BANNER (IndiaMART Style Action Bar)
+========================================== -->
 <section class="py-12 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
             <!-- Buyer CTA -->
-            <div class="bg-gradient-to-r from-blue-700 to-brand-800 rounded-3xl p-7 text-white flex flex-col justify-between shadow-lg">
+            <div class="bg-gradient-to-r from-brand-900 via-blue-900 to-brand-800 rounded-3xl p-7 text-white flex flex-col justify-between shadow-lg">
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-blue-200">For Buyers</span>
-                    <h3 class="text-xl sm:text-2xl font-black text-white mt-1 mb-2">Need products in bulk?</h3>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-300">For Buyers</span>
+                    <h3 class="text-xl sm:text-2xl font-black text-white mt-1 mb-2">Looking for a Wholesale Supplier?</h3>
                     <p class="text-xs text-blue-100 mb-6 leading-relaxed">
-                        Submit your requirement and let top manufacturers send you their best price quotes.
+                        Submit your requirement and let top verified manufacturers send you their best price quotes.
                     </p>
                 </div>
                 <div>
-                    <a href="{{ route('rfqs.create') }}" class="inline-flex items-center px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-blue-900 font-bold text-xs shadow transition">
-                        <i class="fa-solid fa-file-pen mr-2"></i> Post Free Requirement
-                    </a>
+                    <button type="button" 
+                            onclick="window.openRfqModal()" 
+                            class="inline-flex items-center px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-xs shadow-md transition transform hover:scale-105 cursor-pointer">
+                        <i class="fa-solid fa-file-pen mr-2"></i> Post Your Requirement
+                    </button>
                 </div>
             </div>
 
@@ -435,17 +693,18 @@
             <div class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-3xl p-7 text-white flex flex-col justify-between shadow-lg">
                 <div>
                     <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">For Manufacturers & Suppliers</span>
-                    <h3 class="text-xl sm:text-2xl font-black text-white mt-1 mb-2">Sell your products on Mart</h3>
+                    <h3 class="text-xl sm:text-2xl font-black text-white mt-1 mb-2">Grow Your Business with Mart</h3>
                     <p class="text-xs text-slate-300 mb-6 leading-relaxed">
-                        Register your business, list products, and connect with thousands of active wholesale buyers.
+                        Register your business, list wholesale products, and connect with thousands of active procurement buyers.
                     </p>
                 </div>
                 <div>
-                    <a href="{{ route('register', ['role' => 'supplier']) }}" class="inline-flex items-center px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition">
+                    <a href="{{ route('register', ['role' => 'supplier']) }}" class="inline-flex items-center px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition transform hover:scale-105">
                         <i class="fa-solid fa-store mr-2"></i> Register as Supplier
                     </a>
                 </div>
             </div>
+
         </div>
     </div>
 </section>

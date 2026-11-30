@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Mart — B2B Marketplace & Sourcing')</title>
     <meta name="description" content="@yield('meta_description', 'Mart connects verified manufacturers and suppliers with wholesale buyers. Simple B2B sourcing, instant quotations, and trade assurance.')">
 
@@ -112,8 +113,16 @@
                 </div>
 
                 <!-- Right Action Buttons -->
-                <div class="flex items-center space-x-3 sm:space-x-4">
+                <div class="flex items-center space-x-2 sm:space-x-3">
                     
+                    <!-- Post Requirement (IndiaMART Style Header CTA) -->
+                    <button type="button" 
+                            onclick="window.openRfqModal()" 
+                            class="hidden md:inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-xs shadow-md shadow-orange-500/20 transition transform hover:scale-[1.02] cursor-pointer">
+                        <i class="fa-solid fa-file-pen text-xs"></i>
+                        <span>Post Requirement</span>
+                    </button>
+
                     <!-- Cart Link -->
                     @php
                         $cartCount = Auth::check() ? Auth::user()->cartItems()->count() : count(session('cart', []));
@@ -220,9 +229,7 @@
                 <a href="{{ route('suppliers.index') }}" class="hover:text-brand-700 transition">
                     Suppliers
                 </a>
-                <a href="{{ route('rfqs.index') }}" class="hover:text-brand-700 transition">
-                    RFQs
-                </a>
+                
                 <a href="{{ route('shipping') }}" class="hover:text-brand-700 transition">
                     Shipping
                 </a>
@@ -284,9 +291,12 @@
             </div>
 
             <!-- Post RFQ CTA -->
-            <a href="{{ route('rfqs.create') }}" class="block text-center py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md transition">
-                <i class="fa-solid fa-file-pen mr-1.5"></i> Post Free Requirement (RFQ)
-            </a>
+            <button type="button" 
+                    onclick="mobileMenuOpen = false; window.openRfqModal();" 
+                    class="w-full text-center py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md transition flex items-center justify-center space-x-1.5 cursor-pointer">
+                <i class="fa-solid fa-file-pen text-xs"></i>
+                <span>Post Free Requirement (RFQ)</span>
+            </button>
 
             @auth
                 <!-- Mobile Auth Quick Links -->
@@ -410,6 +420,9 @@
             </div>
         </div>
     </footer>
+
+    <!-- Global RFQ (Post Requirement) Modal Component -->
+    <x-rfq-modal />
 
     @stack('scripts')
 </body>

@@ -12,6 +12,7 @@ use App\Models\OrderItem;
 use App\Models\Shipment;
 use App\Models\CustomsClearance;
 use App\Models\TrackingUpdate;
+use App\Models\User;
 use Illuminate\Support\Str;
 
 class RfqController extends Controller
@@ -47,44 +48,86 @@ class RfqController extends Controller
     }
 
     /**
-     * Store new RFQ
+     * Store new RFQ (Supports both AJAX modal & standard submission, Auth & Guest buyers)
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $rules = [
             'product_name' => 'required|string|max:255',
-            'category_id' => 'nullable|exists:categories,id',
             'quantity' => 'required|integer|min:1',
             'unit' => 'required|string|max:50',
+            'category_id' => 'nullable|exists:categories,id',
             'target_price' => 'nullable|numeric|min:0',
-            'currency' => 'required|string|max:10',
+            'currency' => 'nullable|string|max:10',
             'preferred_countries' => 'nullable|array',
             'required_delivery_date' => 'nullable|date',
-            'technical_specifications' => 'required|string',
+            'technical_specifications' => 'nullable|string',
+            'details' => 'nullable|string',
             'additional_requirements' => 'nullable|string',
-            'destination_country' => 'required|string|max:100',
+            'destination_country' => 'nullable|string|max:100',
             'destination_port_city' => 'nullable|string|max:100',
-        ]);
+        ];
+
+        // Require contact fields if guest (not logged in)
+        if (!Auth::check()) {
+            $rules['name'] = 'required|string|max:255';
+            $rules['email'] = 'required|email|max:255';
+            $rules['phone'] = 'required|string|max:30';
+        }
+
+        $validated = $request->validate($rules);
+
+        // Resolve or create buyer account
+        if (Auth::check()) {
+            $buyerId = Auth::id();
+        } else {
+            $user = User::where('email', $validated['email'])->first();
+            if (!$user) {
+                $user = User::create([
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
+                    'phone' => $validated['phone'] ?? null,
+                    'password' => bcrypt(Str::random(16)),
+                    'role' => 'buyer',
+                    'status' => 'active',
+                ]);
+            }
+            $buyerId = $user->id;
+        }
 
         $rfqNumber = 'RFQ-' . date('Y') . '-' . strtoupper(Str::random(5));
 
+        $details = $validated['technical_specifications'] 
+            ?? $validated['details'] 
+            ?? 'Requirement submitted via quick RFQ modal.';
+
         $rfq = Rfq::create([
             'rfq_number' => $rfqNumber,
-            'buyer_id' => Auth::id(),
+            'buyer_id' => $buyerId,
             'category_id' => $validated['category_id'] ?? null,
             'product_name' => $validated['product_name'],
             'quantity' => $validated['quantity'],
-            'unit' => $validated['unit'],
+            'unit' => $validated['unit'] ?? 'Pieces',
             'target_price' => $validated['target_price'] ?? null,
-            'currency' => $validated['currency'],
+            'currency' => $validated['currency'] ?? 'GBP',
             'preferred_countries' => $validated['preferred_countries'] ?? ['India', 'China', 'Germany', 'United Kingdom'],
             'required_delivery_date' => $validated['required_delivery_date'] ?? null,
-            'technical_specifications' => $validated['technical_specifications'],
+            'technical_specifications' => $details,
             'additional_requirements' => $validated['additional_requirements'] ?? null,
-            'destination_country' => $validated['destination_country'],
+            'destination_country' => $validated['destination_country'] ?? 'United Kingdom',
             'destination_port_city' => $validated['destination_port_city'] ?? 'London Gateway / Felixstowe',
             'status' => 'open',
         ]);
+
+        if ($request->expectsJson() || $request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Your requirement has been posted successfully! Verified suppliers will contact you shortly.',
+                'rfq_id' => $rfq->id,
+                'rfq_number' => $rfqNumber,
+                'redirect_url' => route('rfqs.show', $rfq->id)
+            ]);
+        }
 
         return redirect()->route('rfqs.show', $rfq->id)->with('success', 'Your Request for Quotation (RFQ) has been published to verified international suppliers!');
     }
