@@ -116,10 +116,19 @@ class HomeController extends Controller
             'buyers_count' => User::where('role', 'buyer')->count(),
             'countries_count' => 18,
         ];
-        $categoriesWithSubs = Category::with(['subcategories' => function ($q) {
-        $q->latest()->take(100);   // chahe to ->orderBy('sort_order')
+        $categoriesWithSubs = Category::whereNull('parent_id')      // sirf main categories
+    ->where('show_on_home', 1)
+    ->orderBy('sort_order')
+    ->take(10)                                               // top 10 categories
+    ->with(['subcategories' => function ($q) {
+        $q->where('show_on_home', 1)->orderBy('sort_order');
     }])
-    ->get();
+    ->get()
+    ->map(function ($category) {
+        // har category ki sirf 10 subcategories
+        $category->setRelation('subcategories', $category->subcategories->take(10));
+        return $category;
+    });
 
         return view('home.index', compact(
             'categoriesWithSubs',
