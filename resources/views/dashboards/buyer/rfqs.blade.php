@@ -1,7 +1,7 @@
 @extends('layouts.buyer')
 
 @section('title', 'My RFQs & Tenders — Buyer Portal')
-@section('header_title', 'My Requests for Quotation (RFQs)')
+@section('header_title', 'My Requests for Quotation')
 @section('header_subtitle', 'Post custom machinery tenders, compare bids, edit specifications, or award contracts')
 
 @section('content')

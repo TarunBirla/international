@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Manage RFQs & Tenders — Mart Admin')
-@section('header_title', 'Marketplace RFQs & Quotations')
+@section('header_title', 'Marketplace Requests & Quotations')
 @section('header_subtitle', 'Oversee industrial procurement tenders, supplier bidding, and quotation awards')
 
 @section('content')
@@ -15,7 +15,7 @@
             <div class="flex flex-wrap gap-1.5 text-xs font-bold">
                 <a href="{{ route('admin.rfqs') }}" 
                    class="px-3.5 py-1.5 rounded-xl transition {{ !request('status') ? 'bg-brand-700 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                    All RFQs
+                    All Requests
                 </a>
                 <a href="{{ route('admin.rfqs', ['status' => 'open', 'search' => request('search')]) }}" 
                    class="px-3.5 py-1.5 rounded-xl transition {{ request('status') === 'open' ? 'bg-brand-700 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
@@ -50,7 +50,7 @@
             <table class="w-full text-xs text-left">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
                     <tr>
-                        <th class="p-4">RFQ #</th>
+                        <th class="p-4">Requests #</th>
                         <th class="p-4">Product Requirement</th>
                         <th class="p-4">Buyer Entity</th>
                         <th class="p-4">Requested Volume</th>

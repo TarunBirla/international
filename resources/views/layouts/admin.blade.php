@@ -170,7 +170,7 @@
                     <a href="{{ route('admin.rfqs') }}" 
                        class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('admin.rfqs*') ? 'bg-brand-50 text-brand-700 shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         <i class="fa-solid fa-file-invoice-dollar w-4 text-center {{ request()->routeIs('admin.rfqs*') ? 'text-brand-600' : 'text-slate-400' }}"></i>
-                        <span>RFQs</span>
+                        <span>Requests</span>
                     </a>
                     <a href="{{ route('admin.shipments') }}" 
                        class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('admin.shipments*') ? 'bg-brand-50 text-brand-700 shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
