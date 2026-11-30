@@ -157,37 +157,50 @@
 <!-- ==========================================
      SECTION 5: POPULAR SUBCATEGORIES CARDS
 ========================================== -->
-@if(isset($popularSubcategories) && $popularSubcategories->count() > 0)
+@if(isset($categoriesWithSubs) && $categoriesWithSubs->count() > 0)
 <section class="py-10 sm:py-12 bg-white border-b border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-8 gap-2 sm:gap-3">
-            <div>
-                <span class="text-[10px] sm:text-xs font-bold text-brand-700 uppercase tracking-wider block">Trending Segments</span>
-                <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Popular Subcategories</h2>
-                <p class="text-slate-500 text-xs sm:text-sm mt-0.5 sm:mt-1">Source directly from specialized production lines and certified factories.</p>
-            </div>
-            <a href="{{ route('categories.index') }}" class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-800 transition flex items-center">
-                <span>All Subcategories</span>
-                <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
-            </a>
-        </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
 
-        <!-- 8-12 Cards Grid: 2 cols mobile, 5 cols desktop -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4">
-            @foreach($popularSubcategories as $sub)
-                <a href="{{ route('products.index', ['category' => $sub->slug]) }}" 
-                   class="group bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200 hover:border-brand-500 hover:shadow-md transition flex flex-col items-center text-center">
-                    <div class="w-full aspect-square rounded-xl bg-slate-100 overflow-hidden mb-2 relative">
-                        <img src="{{ $sub->image_url }}" alt="{{ $sub->name }}" 
-                             class="w-full h-full object-cover group-hover:scale-110 transition duration-300"
-                             loading="lazy">
+        @foreach($categoriesWithSubs as $category)
+            @if($category->subcategories->count() > 0)
+            <div>
+                <!-- Heading: Category Name -->
+                <div class="flex justify-between items-end mb-4 sm:mb-6 gap-3">
+                    <div>
+                        <span class="text-[10px] sm:text-xs font-bold text-brand-700 uppercase tracking-wider block">Trending Segments</span>
+                        <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                            <a href="{{ route('categories.show', $category->slug) }}" class="hover:text-brand-700 transition">
+                                {{ $category->name }}
+                            </a>
+                        </h2>
                     </div>
-                    <span class="font-bold text-slate-900 text-[11px] sm:text-xs group-hover:text-brand-700 transition line-clamp-2 leading-tight">
-                        {{ $sub->name }}
-                    </span>
-                </a>
-            @endforeach
-        </div>
+                    <a href="{{ route('categories.show', $category->slug) }}"
+                       class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-800 transition flex items-center whitespace-nowrap">
+                        <span>View All</span>
+                        <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
+                    </a>
+                </div>
+
+                <!-- Subcategory Cards: 2 cols mobile, 6 cols desktop -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-4">
+                    @foreach($category->subcategories as $sub)
+                        <a href="{{ route('products.index', ['category' => $sub->slug]) }}"
+                           class="group bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200 hover:border-brand-500 hover:shadow-md transition flex flex-col items-center text-center">
+                            <div class="w-full aspect-square rounded-xl bg-slate-100 overflow-hidden mb-2 relative">
+                                <img src="{{ $sub->image_url }}" alt="{{ $sub->name }}"
+                                     class="w-full h-full object-cover group-hover:scale-110 transition duration-300"
+                                     loading="lazy">
+                            </div>
+                            <span class="font-bold text-slate-900 text-[11px] sm:text-xs group-hover:text-brand-700 transition line-clamp-2 leading-tight">
+                                {{ $sub->name }}
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+            @endif
+        @endforeach
+
     </div>
 </section>
 @endif
