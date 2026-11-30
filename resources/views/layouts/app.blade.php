@@ -3,7 +3,6 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Mart — B2B Marketplace & Sourcing')</title>
     <meta name="description" content="@yield('meta_description', 'Mart connects verified manufacturers and suppliers with wholesale buyers. Simple B2B sourcing, instant quotations, and trade assurance.')">
 
@@ -66,9 +65,6 @@
 
    
 
-    @if(request()->routeIs('home'))
-        @include('partials.home-header')
-    @else
     <!-- Main Navigation Header -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm" x-data="{ mobileMenuOpen: false }">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -319,7 +315,6 @@
             @endauth
         </div>
     </header>
-    @endif
 
     <!-- Global Floating Toaster (Top Right) -->
     @include('partials.toaster')
@@ -415,9 +410,6 @@
             </div>
         </div>
     </footer>
-
-    <!-- Shared Post Requirement Modal (Available Site-wide) -->
-    @include('partials.post-requirement-modal')
 
     @stack('scripts')
 </body>
