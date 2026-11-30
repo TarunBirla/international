@@ -48,6 +48,7 @@ Route::get('/setup-cities', [DatabaseSetupController::class, 'setupCities'])->na
 // 2. PUBLIC MARKETPLACE WEBSITE
 // ==========================================
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::post('/quick-requirement', [HomeController::class, 'quickRequirement'])->name('quick-requirement');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/services', [HomeController::class, 'services'])->name('services');
 Route::get('/shipping-logistics', [HomeController::class, 'shipping'])->name('shipping');

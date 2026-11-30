@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Mart — B2B Marketplace & Sourcing')</title>
     <meta name="description" content="@yield('meta_description', 'Mart connects verified manufacturers and suppliers with wholesale buyers. Simple B2B sourcing, instant quotations, and trade assurance.')">
 
@@ -65,6 +66,9 @@
 
    
 
+    @if(request()->routeIs('home'))
+        @include('partials.home-header')
+    @else
     <!-- Main Navigation Header -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm" x-data="{ mobileMenuOpen: false }">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -168,9 +172,9 @@
                                     <a href="{{ route('buyer.orders') }}" class="flex items-center px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition">
                                         <i class="fa-solid fa-box mr-2.5 text-slate-400"></i> My Purchase Orders
                                     </a>
-                                    <a href="{{ route('buyer.rfqs') }}" class="flex items-center px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition">
+                                    <!-- <a href="{{ route('buyer.rfqs') }}" class="flex items-center px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition">
                                         <i class="fa-solid fa-file-invoice mr-2.5 text-slate-400"></i> My RFQs & Quotes
-                                    </a>
+                                    </a> -->
                                 @endif
 
                                 @if(Auth::user()->isSupplier())
@@ -268,10 +272,7 @@
                     <i class="fa-solid fa-industry text-brand-600 w-4"></i>
                     <span>Suppliers</span>
                 </a>
-                <a href="{{ route('rfqs.index') }}" class="p-2.5 bg-slate-50 hover:bg-brand-50 hover:text-brand-700 rounded-xl flex items-center space-x-2 transition border border-slate-100">
-                    <i class="fa-solid fa-file-invoice text-brand-600 w-4"></i>
-                    <span>RFQs</span>
-                </a>
+                
                 <a href="{{ route('shipping') }}" class="p-2.5 bg-slate-50 hover:bg-brand-50 hover:text-brand-700 rounded-xl flex items-center space-x-2 transition border border-slate-100">
                     <i class="fa-solid fa-ship text-brand-600 w-4"></i>
                     <span>Shipping</span>
@@ -318,6 +319,7 @@
             @endauth
         </div>
     </header>
+    @endif
 
     <!-- Global Floating Toaster (Top Right) -->
     @include('partials.toaster')
@@ -362,7 +364,6 @@
                         <li><a href="{{ route('products.index', ['country' => 'Germany']) }}" class="hover:text-white transition">🇩🇪 German High-Precision Hydraulics</a></li>
                         <li><a href="{{ route('products.index', ['country' => 'United Kingdom']) }}" class="hover:text-white transition">🇬🇧 UK Domestic Supplies</a></li>
                         <li><a href="{{ route('suppliers.index') }}" class="hover:text-white transition">Verified Supplier Directory</a></li>
-                        <li><a href="{{ route('rfqs.create') }}" class="hover:text-white transition">Submit Custom RFQ</a></li>
                     </ul>
                 </div>
 
@@ -414,6 +415,9 @@
             </div>
         </div>
     </footer>
+
+    <!-- Shared Post Requirement Modal (Available Site-wide) -->
+    @include('partials.post-requirement-modal')
 
     @stack('scripts')
 </body>

@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexTeck Global B2B Marketplace — Source from Verified Manufacturers</title>
+  <meta name="description" content="Connect with over 150,000+ verified global B2B manufacturers and suppliers. Post your requirement, receive custom quotations, and buy wholesale at factory rates.">
+  <meta name="keywords" content="B2B marketplace, industrial machinery, wholesale suppliers, verified manufacturers, bulk sourcing, global trade">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230B5ED7'/><text x='50%' y='65%' font-size='50' font-weight='900' fill='white' text-anchor='middle'>N</text></svg>">
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- =========================================================================
+       SECTION 1: TOP UTILITY BAR
+       ========================================================================= -->
+  <div class="top-utility-bar">
+    <div class="container utility-inner">
+      <div class="utility-left">
+        <!-- Language / Country Selector -->
+        <div class="utility-select-wrap">
+          <i class="fa-solid fa-globe"></i>
+          <select class="utility-select" aria-label="Select Country/Language">
+            <option value="in">🇮🇳 India (English)</option>
+            <option value="uk">🇬🇧 United Kingdom (£)</option>
+            <option value="us">🇺🇸 United States ($)</option>
+            <option value="ae">🇦🇪 UAE / Middle East</option>
+            <option value="de">🇩🇪 Germany / Europe (€)</option>
+          </select>
+        </div>
+        <span class="utility-link"><i class="fa-solid fa-shield-halved text-emerald-400"></i> Trade Assurance Protected</span>
+      </div>
+
+      <div class="utility-right">
+        <a href="#help" class="utility-link"><i class="fa-solid fa-circle-question"></i> Help & Support</a>
+        <a href="#supplier-register" class="utility-link" style="color:#FFB703; font-weight:700;">
+          <i class="fa-solid fa-store"></i> Sell on NexTeck B2B
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SECTION 2: STICKY HEADER (IndiaMART Style)
+       ========================================================================= -->
+  <header class="main-header">
+    <div class="container header-inner">
+      
+      <!-- Brand Logo -->
+      <a href="index.html" class="brand-logo" aria-label="NexTeck B2B Home">
+        <div class="logo-badge">
+          <i class="fa-solid fa-industry"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">NEXTECK <span>B2B</span></span>
+          <span class="brand-tagline">Global Sourcing Hub</span>
+        </div>
+      </a>
+
+      <!-- Large Search Bar (Category dropdown + input + search button) -->
+      <div class="header-search-box">
+        <form class="search-form" onsubmit="event.preventDefault(); window.location.href='#products';">
+          <select class="search-category-select" aria-label="Search Category">
+            <option value="all">All Categories</option>
+            <option value="machinery">Industrial Machinery</option>
+            <option value="electronics">Electronics & Electrical</option>
+            <option value="building">Building & Construction</option>
+            <option value="chemicals">Chemicals & Minerals</option>
+            <option value="packaging">Packaging & Paper</option>
+            <option value="apparel">Apparel & Textiles</option>
+            <option value="food">Food & Agriculture</option>
+          </select>
+
+          <div class="search-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass" style="color:#94a3b8; font-size:0.8rem; margin-right:0.5rem;"></i>
+            <input type="text" 
+                   class="search-input" 
+                   placeholder="Enter product, service, machinery, or supplier name..." 
+                   aria-label="Search products and suppliers">
+          </div>
+
+          <button type="submit" class="search-btn" aria-label="Search">
+            <span>Search</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Right Header Actions -->
+      <div class="header-actions">
+        <!-- Highlighted "Post Requirement" Button -->
+        <button type="button" class="btn-post-req" data-open-modal>
+          <i class="fa-solid fa-bolt"></i>
+          <span>Post Requirement</span>
+        </button>
+
+        <a href="#login" class="btn-login">Login</a>
+        <a href="#signup" class="btn-signup">Join Free</a>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle Navigation">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       SECTION 3: CATEGORY NAVIGATION BAR (with Mega-Dropdown)
+       ========================================================================= -->
+  <nav class="category-nav-bar" aria-label="Main Navigation">
+    <div class="container category-nav-inner">
+      <ul class="category-menu">
+        
+        <!-- All Categories with Mega Dropdown -->
+        <li class="category-menu-item has-dropdown active">
+          <a href="#categories" class="category-menu-link" style="color:var(--primary); font-weight:800;">
+            <i class="fa-solid fa-bars"></i>
+            <span>All Categories</span>
+            <i class="fa-solid fa-chevron-down" style="font-size:0.65rem;"></i>
+          </a>
+
+          <!-- Mega Dropdown Panel -->
+          <div class="mega-dropdown">
+            <div class="mega-grid">
+              <div>
+                <h4 class="mega-col-title">Heavy Machinery & Equipment</h4>
+                <ul class="mega-links">
+                  <li><a href="#products">CNC Lathes & Milling Centers</a></li>
+                  <li><a href="#products">Hydraulic Presses & Forging</a></li>
+                  <li><a href="#products">Industrial Air Compressors</a></li>
+                  <li><a href="#products">Laser Cutting & Welding Machines</a></li>
+                  <li><a href="#products">Packaging & Sealing Machines</a></li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="mega-col-title">Electricals & Electronics</h4>
+                <ul class="mega-links">
+                  <li><a href="#products">Monocrystalline Solar Panels</a></li>
+                  <li><a href="#products">3-Phase Industrial Electric Motors</a></li>
+                  <li><a href="#products">Power Step-Down Transformers</a></li>
+                  <li><a href="#products">Switchgear & Electrical Relays</a></li>
+                  <li><a href="#products">Lithium ESS Battery Packs</a></li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="mega-col-title">Building & Construction</h4>
+                <ul class="mega-links">
+                  <li><a href="#products">Fe-550D TMT Steel Rebars</a></li>
+                  <li><a href="#products">OPC 53 Grade Industrial Cement</a></li>
+                  <li><a href="#products">ERW Structural Steel Pipes</a></li>
+                  <li><a href="#products">Scaffolding & Heavy Formwork</a></li>
+                  <li><a href="#products">Commercial Vitrified Floor Tiles</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="category-menu-item"><a href="#categories" class="category-menu-link">Industrial Machinery</a></li>
+        <li class="category-menu-item"><a href="#categories" class="category-menu-link">Electronics & Electrical</a></li>
+        <li class="category-menu-item"><a href="#categories" class="category-menu-link">Building Materials</a></li>
+        <li class="category-menu-item"><a href="#categories" class="category-menu-link">Packaging & Paper</a></li>
+        <li class="category-menu-item"><a href="#categories" class="category-menu-link">Chemicals & Dyes</a></li>
+        <li class="category-menu-item"><a href="#categories" class="category-menu-link">Apparel & Garments</a></li>
+        <li class="category-menu-item"><a href="#categories" class="category-menu-link">Automobile & Spares</a></li>
+        <li class="category-menu-item"><a href="#categories" class="category-menu-link">Food & Agriculture</a></li>
+      </ul>
+
+      <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); display:none;" class="lg:block">
+        <i class="fa-solid fa-phone" style="color:var(--primary); margin-right:4px;"></i> Sourcing Helpline: +91 98765 43210
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================================================================
+       SECTION 4: HERO SECTION (3 Columns: Categories + Slider + Quick Form)
+       ========================================================================= -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      
+      <!-- Col 1: Vertical Categories Sidebar -->
+      <aside class="hero-category-sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-title"><i class="fa-solid fa-layer-group" style="color:#FFB703;"></i> Top Industries</span>
+          <span class="sidebar-badge">B2B</span>
+        </div>
+
+        <ul class="sidebar-list">
+          <li class="sidebar-item">
+            <a href="#categories">
+              <span class="sidebar-item-left">
+                <span class="sidebar-item-icon"><i class="fa-solid fa-gears"></i></span>
+                <span>Industrial Machinery</span>
+              </span>
+              <i class="fa-solid fa-chevron-right" style="font-size:0.65rem; color:#94a3b8;"></i>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#categories">
+              <span class="sidebar-item-left">
+                <span class="sidebar-item-icon"><i class="fa-solid fa-bolt"></i></span>
+                <span>Electronics & Solar</span>
+              </span>
+              <i class="fa-solid fa-chevron-right" style="font-size:0.65rem; color:#94a3b8;"></i>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#categories">
+              <span class="sidebar-item-left">
+                <span class="sidebar-item-icon"><i class="fa-solid fa-trowel-bricks"></i></span>
+                <span>Building & Construction</span>
+              </span>
+              <i class="fa-solid fa-chevron-right" style="font-size:0.65rem; color:#94a3b8;"></i>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#categories">
+              <span class="sidebar-item-left">
+                <span class="sidebar-item-icon"><i class="fa-solid fa-box-open"></i></span>
+                <span>Packaging Supplies</span>
+              </span>
+              <i class="fa-solid fa-chevron-right" style="font-size:0.65rem; color:#94a3b8;"></i>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#categories">
+              <span class="sidebar-item-left">
+                <span class="sidebar-item-icon"><i class="fa-solid fa-flask"></i></span>
+                <span>Chemicals & Solvents</span>
+              </span>
+              <i class="fa-solid fa-chevron-right" style="font-size:0.65rem; color:#94a3b8;"></i>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#categories">
+              <span class="sidebar-item-left">
+                <span class="sidebar-item-icon"><i class="fa-solid fa-shirt"></i></span>
+                <span>Apparel & Fabrics</span>
+              </span>
+              <i class="fa-solid fa-chevron-right" style="font-size:0.65rem; color:#94a3b8;"></i>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#categories">
+              <span class="sidebar-item-left">
+                <span class="sidebar-item-icon"><i class="fa-solid fa-wrench"></i></span>
+                <span>Mechanical Tools</span>
+              </span>
+              <i class="fa-solid fa-chevron-right" style="font-size:0.65rem; color:#94a3b8;"></i>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#categories">
+              <span class="sidebar-item-left">
+                <span class="sidebar-item-icon"><i class="fa-solid fa-truck-ramp-box"></i></span>
+                <span>Logistics & Transport</span>
+              </span>
+              <i class="fa-solid fa-chevron-right" style="font-size:0.65rem; color:#94a3b8;"></i>
+            </a>
+          </li>
+        </ul>
+
+        <div class="sidebar-footer">
+          <a href="#categories"><span>View All 500+ Categories</span> <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+      </aside>
+
+      <!-- Col 2: Banner Slider (3 slides with controls) -->
+      <div class="hero-slider-wrap">
+        
+        <!-- Slide 1 -->
+        <div class="hero-slide hero-slide-1 active">
+          <div class="hero-content">
+            <span class="hero-badge"><i class="fa-solid fa-circle-check" style="color:#10B981;"></i> 150,000+ Verified Suppliers</span>
+            <h1 class="hero-title">Buy Direct from <span>Certified Factories</span></h1>
+            <p class="hero-desc">Post your requirements, compare wholesale price quotes within 24 hours, and procure at competitive factory rates.</p>
+            <div class="hero-actions">
+              <button type="button" class="hero-btn-primary" data-open-modal>
+                <i class="fa-solid fa-bolt"></i>
+                <span>Post Requirement Free</span>
+              </button>
+              <a href="#products" class="hero-btn-secondary">Explore Products</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="hero-slide hero-slide-2">
+          <div class="hero-content">
+            <span class="hero-badge"><i class="fa-solid fa-shield-halved" style="color:#FFB703;"></i> Guaranteed Quality & Sourcing</span>
+            <h2 class="hero-title">Source from <span>Verified Manufacturers</span></h2>
+            <p class="hero-desc">Industrial equipment, precision tools, raw materials & heavy steel fabrication backed by Trade Assurance.</p>
+            <div class="hero-actions">
+              <button type="button" class="hero-btn-primary" data-open-modal>
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Request Quotes</span>
+              </button>
+              <a href="#categories" class="hero-btn-secondary">Browse Categories</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="hero-slide hero-slide-3">
+          <div class="hero-content">
+            <span class="hero-badge"><i class="fa-solid fa-tags" style="color:#FFFFFF;"></i> Wholesale Bulk Pricing</span>
+            <h2 class="hero-title">Save up to <span>30% on Wholesale</span> Orders</h2>
+            <p class="hero-desc">Connect directly with audited exporters in India, China, the UK, and Europe without middleman markups.</p>
+            <div class="hero-actions">
+              <button type="button" class="hero-btn-primary" data-open-modal>
+                <i class="fa-solid fa-bolt"></i>
+                <span>Get Instant Quotation</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slider Arrow Controls -->
+        <div class="slider-controls">
+          <button type="button" class="slider-btn" id="heroPrevBtn" aria-label="Previous Slide"><i class="fa-solid fa-chevron-left"></i></button>
+          <button type="button" class="slider-btn" id="heroNextBtn" aria-label="Next Slide"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+
+        <!-- Dots -->
+        <div class="slider-dots">
+          <span class="slider-dot active" data-slide="0"></span>
+          <span class="slider-dot" data-slide="1"></span>
+          <span class="slider-dot" data-slide="2"></span>
+        </div>
+      </div>
+
+      <!-- Col 3: "Tell us what you need" Quick RFQ Card -->
+      <div class="hero-rfq-card">
+        <div>
+          <div class="rfq-header-top">
+            <span class="rfq-badge"><i class="fa-solid fa-bolt"></i> Instant Sourcing</span>
+            <span style="font-size:0.65rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; font-weight:700;">100% Free</span>
+          </div>
+
+          <h3 class="rfq-title">Tell us what you need</h3>
+          <p class="rfq-desc">Receive competitive customized quotations from verified suppliers.</p>
+
+          <form id="heroRfqForm" class="rfq-form">
+            <div class="form-group">
+              <label class="form-label">What product do you need? <span>*</span></label>
+              <input type="text" id="heroProductName" class="form-input" required placeholder="e.g. Hydraulic Press, TMT Steel...">
+            </div>
+
+            <div class="input-group">
+              <div class="form-group" style="flex:1;">
+                <label class="form-label">Quantity <span>*</span></label>
+                <input type="number" id="heroQuantity" class="form-input" required min="1" placeholder="10">
+              </div>
+              <div class="form-group" style="width:90px;">
+                <label class="form-label">Unit</label>
+                <select id="heroUnit" class="form-select">
+                  <option value="Piece">Piece</option>
+                  <option value="Kg">Kg</option>
+                  <option value="Ton">Ton</option>
+                  <option value="Meter">Meter</option>
+                  <option value="Set">Set</option>
+                  <option value="Box">Box</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Mobile Number <span>*</span></label>
+              <div class="phone-input-wrap">
+                <span class="phone-prefix">+91</span>
+                <input type="tel" id="heroMobile" class="form-input" required maxlength="10" placeholder="10-digit mobile">
+              </div>
+            </div>
+
+            <button type="submit" class="btn-get-quotes">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Get Free Quotes</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="rfq-trust-strip">
+          <span class="rfq-trust-item"><i class="fa-solid fa-circle-check"></i> Verified Sellers</span>
+          <span class="rfq-trust-item"><i class="fa-solid fa-shield-halved"></i> Trade Protection</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION 5: POPULAR CATEGORIES GRID (8 to 12 Cards)
+       ========================================================================= -->
+  <section class="categories-section" id="categories">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-pretitle">Browse By Sector</span>
+          <h2 class="section-title">Popular Product Categories</h2>
+          <p class="section-subtitle">Source directly from specialized production lines and certified factories.</p>
+        </div>
+        <a href="#categories" class="section-link"><span>All Categories</span> <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+
+      <div class="category-cards-grid">
+        
+        <!-- Card 1 -->
+        <div class="cat-card">
+          <div>
+            <div class="cat-card-img">
+              <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=500&auto=format&fit=crop" alt="Industrial Machinery">
+            </div>
+            <div class="cat-card-body">
+              <h3 class="cat-card-title"><a href="#categories">Industrial Machinery</a></h3>
+              <ul class="cat-sublinks">
+                <li><a href="#products"><span>CNC Lathe Machines</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Hydraulic Press</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Packaging Machines</span> <i class="fa-solid fa-angle-right"></i></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="cat-card-footer">
+            <a href="#categories" class="cat-explore-link"><span>Explore All</span> <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="cat-card">
+          <div>
+            <div class="cat-card-img">
+              <img src="https://images.unsplash.com/photo-1509391365360-2e959784a276?w=500&auto=format&fit=crop" alt="Electronics & Electrical">
+            </div>
+            <div class="cat-card-body">
+              <h3 class="cat-card-title"><a href="#categories">Electronics & Electrical</a></h3>
+              <ul class="cat-sublinks">
+                <li><a href="#products"><span>Solar Energy Panels</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Electric Induction Motors</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Distribution Transformers</span> <i class="fa-solid fa-angle-right"></i></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="cat-card-footer">
+            <a href="#categories" class="cat-explore-link"><span>Explore All</span> <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="cat-card">
+          <div>
+            <div class="cat-card-img">
+              <img src="https://images.unsplash.com/photo-1535813547-99c456a41d4a?w=500&auto=format&fit=crop" alt="Building & Construction">
+            </div>
+            <div class="cat-card-body">
+              <h3 class="cat-card-title"><a href="#categories">Building & Construction</a></h3>
+              <ul class="cat-sublinks">
+                <li><a href="#products"><span>Fe 550D TMT Steel Bars</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Commercial Cement</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Structural Steel Beams</span> <i class="fa-solid fa-angle-right"></i></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="cat-card-footer">
+            <a href="#categories" class="cat-explore-link"><span>Explore All</span> <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="cat-card">
+          <div>
+            <div class="cat-card-img">
+              <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=500&auto=format&fit=crop" alt="Packaging & Paper">
+            </div>
+            <div class="cat-card-body">
+              <h3 class="cat-card-title"><a href="#categories">Packaging & Paper</a></h3>
+              <ul class="cat-sublinks">
+                <li><a href="#products"><span>Corrugated Shipping Boxes</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Stretch Film Rolls</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Industrial Strapping Tape</span> <i class="fa-solid fa-angle-right"></i></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="cat-card-footer">
+            <a href="#categories" class="cat-explore-link"><span>Explore All</span> <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="cat-card">
+          <div>
+            <div class="cat-card-img">
+              <img src="https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=500&auto=format&fit=crop" alt="Chemicals & Solvents">
+            </div>
+            <div class="cat-card-body">
+              <h3 class="cat-card-title"><a href="#categories">Chemicals & Solvents</a></h3>
+              <ul class="cat-sublinks">
+                <li><a href="#products"><span>Industrial Solvents</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Water Treatment Chemicals</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Organic Resins & Dyes</span> <i class="fa-solid fa-angle-right"></i></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="cat-card-footer">
+            <a href="#categories" class="cat-explore-link"><span>Explore All</span> <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="cat-card">
+          <div>
+            <div class="cat-card-img">
+              <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=500&auto=format&fit=crop" alt="Medical & Hospital Supplies">
+            </div>
+            <div class="cat-card-body">
+              <h3 class="cat-card-title"><a href="#categories">Medical & Healthcare</a></h3>
+              <ul class="cat-sublinks">
+                <li><a href="#products"><span>Surgical Disposables</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Hospital ICU Monitors</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Diagnostic Equipment</span> <i class="fa-solid fa-angle-right"></i></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="cat-card-footer">
+            <a href="#categories" class="cat-explore-link"><span>Explore All</span> <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <!-- Card 7 -->
+        <div class="cat-card">
+          <div>
+            <div class="cat-card-img">
+              <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=500&auto=format&fit=crop" alt="Apparel & Textiles">
+            </div>
+            <div class="cat-card-body">
+              <h3 class="cat-card-title"><a href="#categories">Apparel & Garments</a></h3>
+              <ul class="cat-sublinks">
+                <li><a href="#products"><span>Cotton Fabrics in Bulk</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Workwear Uniforms</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Safety PPE Jackets</span> <i class="fa-solid fa-angle-right"></i></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="cat-card-footer">
+            <a href="#categories" class="cat-explore-link"><span>Explore All</span> <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <!-- Card 8 -->
+        <div class="cat-card">
+          <div>
+            <div class="cat-card-img">
+              <img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=500&auto=format&fit=crop" alt="Automobile & Parts">
+            </div>
+            <div class="cat-card-body">
+              <h3 class="cat-card-title"><a href="#categories">Automobile & Parts</a></h3>
+              <ul class="cat-sublinks">
+                <li><a href="#products"><span>Automotive Brake Pads</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Engine Transmission Gears</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Heavy Duty Truck Spares</span> <i class="fa-solid fa-angle-right"></i></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="cat-card-footer">
+            <a href="#categories" class="cat-explore-link"><span>Explore All</span> <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <!-- Card 9 -->
+        <div class="cat-card">
+          <div>
+            <div class="cat-card-img">
+              <img src="https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=500&auto=format&fit=crop" alt="Food & Agriculture">
+            </div>
+            <div class="cat-card-body">
+              <h3 class="cat-card-title"><a href="#categories">Food & Agriculture</a></h3>
+              <ul class="cat-sublinks">
+                <li><a href="#products"><span>Organic Spices & Herbs</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Basmati Rice Wholesale</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Agricultural Fertilizers</span> <i class="fa-solid fa-angle-right"></i></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="cat-card-footer">
+            <a href="#categories" class="cat-explore-link"><span>Explore All</span> <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <!-- Card 10 -->
+        <div class="cat-card">
+          <div>
+            <div class="cat-card-img">
+              <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=500&auto=format&fit=crop" alt="Metal & Metallurgy">
+            </div>
+            <div class="cat-card-body">
+              <h3 class="cat-card-title"><a href="#categories">Metals & Metallurgy</a></h3>
+              <ul class="cat-sublinks">
+                <li><a href="#products"><span>Aluminum Ingots</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Copper Cathode Sheets</span> <i class="fa-solid fa-angle-right"></i></a></li>
+                <li><a href="#products"><span>Stainless Steel Coils</span> <i class="fa-solid fa-angle-right"></i></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="cat-card-footer">
+            <a href="#categories" class="cat-explore-link"><span>Explore All</span> <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION 6: TRENDING / FEATURED PRODUCTS (with "Get Best Price")
+       ========================================================================= -->
+  <section class="products-section" id="products">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-pretitle">Verified Wholesale Listings</span>
+          <h2 class="section-title">Trending & Featured Products</h2>
+          <p class="section-subtitle">Factory-direct quotations with guaranteed dispatch dates.</p>
+        </div>
+        <a href="#products" class="section-link"><span>View Full Catalog</span> <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+
+      <div class="products-grid">
+        
+        <!-- Product 1 -->
+        <div class="product-card">
+          <div>
+            <div class="product-img-box">
+              <img src="https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?w=450&auto=format&fit=crop" alt="3-Phase Industrial Electric Motor">
+              <span class="product-verified-badge"><i class="fa-solid fa-circle-check"></i> Verified</span>
+            </div>
+            <div class="product-body">
+              <h3 class="product-title"><a href="#products">3-Phase 15HP Heavy Induction Motor (1440 RPM)</a></h3>
+              <p class="product-seller-info"><i class="fa-solid fa-location-dot" style="color:#0B5ED7;"></i> <strong>Apex Engineering</strong> &bull; Pune, IN</p>
+              <div class="product-price-box">
+                <span class="product-price">₹18,500 - ₹24,000</span> <span class="product-unit">/ Unit</span>
+                <span class="product-moq">MOQ: <strong>5 Units</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="product-actions">
+            <button type="button" class="btn-get-price" data-open-modal data-product-name="3-Phase 15HP Heavy Induction Motor">
+              <i class="fa-solid fa-tag"></i> <span>Get Best Price</span>
+            </button>
+            <a href="#products" class="btn-details">View Details &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Product 2 -->
+        <div class="product-card">
+          <div>
+            <div class="product-img-box">
+              <img src="https://images.unsplash.com/photo-1508873696983-2df5293cb32f?w=450&auto=format&fit=crop" alt="550W Monocrystalline Solar Panel">
+              <span class="product-verified-badge"><i class="fa-solid fa-circle-check"></i> Verified</span>
+            </div>
+            <div class="product-body">
+              <h3 class="product-title"><a href="#products">550W Tier-1 Monocrystalline Bifacial Solar Panel</a></h3>
+              <p class="product-seller-info"><i class="fa-solid fa-location-dot" style="color:#0B5ED7;"></i> <strong>SunPower Solars</strong> &bull; Ahmedabad, IN</p>
+              <div class="product-price-box">
+                <span class="product-price">₹11,200 - ₹13,500</span> <span class="product-unit">/ Piece</span>
+                <span class="product-moq">MOQ: <strong>20 Pieces</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="product-actions">
+            <button type="button" class="btn-get-price" data-open-modal data-product-name="550W Monocrystalline Solar Panel">
+              <i class="fa-solid fa-tag"></i> <span>Get Best Price</span>
+            </button>
+            <a href="#products" class="btn-details">View Details &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Product 3 -->
+        <div class="product-card">
+          <div>
+            <div class="product-img-box">
+              <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=450&auto=format&fit=crop" alt="Fe-550D TMT Steel Rebars">
+              <span class="product-verified-badge"><i class="fa-solid fa-circle-check"></i> Verified</span>
+            </div>
+            <div class="product-body">
+              <h3 class="product-title"><a href="#products">Primary Quality Fe-550D TMT Reinforcement Steel Rebars</a></h3>
+              <p class="product-seller-info"><i class="fa-solid fa-location-dot" style="color:#0B5ED7;"></i> <strong>Shree Balaji Steels</strong> &bull; Raipur, IN</p>
+              <div class="product-price-box">
+                <span class="product-price">₹52,000 - ₹56,500</span> <span class="product-unit">/ Ton</span>
+                <span class="product-moq">MOQ: <strong>10 Tons</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="product-actions">
+            <button type="button" class="btn-get-price" data-open-modal data-product-name="Fe-550D TMT Reinforcement Steel Rebars">
+              <i class="fa-solid fa-tag"></i> <span>Get Best Price</span>
+            </button>
+            <a href="#products" class="btn-details">View Details &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Product 4 -->
+        <div class="product-card">
+          <div>
+            <div class="product-img-box">
+              <img src="https://images.unsplash.com/photo-1530587191325-3db32d826c18?w=450&auto=format&fit=crop" alt="Corrugated Shipping Boxes">
+              <span class="product-verified-badge"><i class="fa-solid fa-circle-check"></i> Verified</span>
+            </div>
+            <div class="product-body">
+              <h3 class="product-title"><a href="#products">5-Ply Heavy-Duty Corrugated Master Shipping Cartons</a></h3>
+              <p class="product-seller-info"><i class="fa-solid fa-location-dot" style="color:#0B5ED7;"></i> <strong>PackPro Industries</strong> &bull; Faridabad, IN</p>
+              <div class="product-price-box">
+                <span class="product-price">₹32 - ₹48</span> <span class="product-unit">/ Box</span>
+                <span class="product-moq">MOQ: <strong>500 Boxes</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="product-actions">
+            <button type="button" class="btn-get-price" data-open-modal data-product-name="5-Ply Corrugated Shipping Cartons">
+              <i class="fa-solid fa-tag"></i> <span>Get Best Price</span>
+            </button>
+            <a href="#products" class="btn-details">View Details &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Product 5 -->
+        <div class="product-card">
+          <div>
+            <div class="product-img-box">
+              <img src="https://images.unsplash.com/photo-1603555501671-8f96b3fce8b5?w=450&auto=format&fit=crop" alt="Industrial Acetone Solvent">
+              <span class="product-verified-badge"><i class="fa-solid fa-circle-check"></i> Verified</span>
+            </div>
+            <div class="product-body">
+              <h3 class="product-title"><a href="#products">Pure Technical Grade Acetone Solvent (99.5% Purity)</a></h3>
+              <p class="product-seller-info"><i class="fa-solid fa-location-dot" style="color:#0B5ED7;"></i> <strong>ChemX Organics</strong> &bull; Vadodara, IN</p>
+              <div class="product-price-box">
+                <span class="product-price">₹78 - ₹95</span> <span class="product-unit">/ Kg</span>
+                <span class="product-moq">MOQ: <strong>200 Kg (Drum)</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="product-actions">
+            <button type="button" class="btn-get-price" data-open-modal data-product-name="Pure Industrial Acetone Solvent">
+              <i class="fa-solid fa-tag"></i> <span>Get Best Price</span>
+            </button>
+            <a href="#products" class="btn-details">View Details &rarr;</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION 7: HOW IT WORKS (3 Simple Steps)
+       ========================================================================= -->
+  <section class="how-it-works-section">
+    <div class="container">
+      <div style="text-align:center; max-width:620px; margin:0 auto 2.5rem;">
+        <span class="section-pretitle">Fast & Transparent</span>
+        <h2 class="section-title">How Sourcing Works</h2>
+        <p class="section-subtitle">Buy directly from wholesale manufacturers in 3 easy steps.</p>
+      </div>
+
+      <div class="steps-grid">
+        <!-- Step 1 -->
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3 class="step-title">Post Your Requirement</h3>
+          <p class="step-desc">Tell us what product or service you need, desired quantity, and destination city through our quick form.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3 class="step-title">Receive Verified Quotes</h3>
+          <p class="step-desc">Verified manufacturers review your specs and send you customized wholesale price quotations within hours.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3 class="step-title">Choose Supplier & Save</h3>
+          <p class="step-desc">Compare competitive offers, verify certifications, negotiate bulk discounts, and close your deal safely.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION 8: STATS STRIP (Animated Counters)
+       ========================================================================= -->
+  <section class="stats-section">
+    <div class="container stats-grid">
+      <div class="stat-item">
+        <span class="stat-number" data-target="150000">150,000</span>
+        <span class="stat-label">Verified Suppliers</span>
+        <span class="stat-sub">Audited manufacturing plants</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" data-target="2400000">2,400,000</span>
+        <span class="stat-label">Active Buyers</span>
+        <span class="stat-sub">Across 80+ countries</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" data-target="12000000">12,000,000</span>
+        <span class="stat-label">Listed Products</span>
+        <span class="stat-sub">In 500+ industrial categories</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" data-target="500">500</span>
+        <span class="stat-label">Cities Connected</span>
+        <span class="stat-sub">Pan-India & international hubs</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION 9: TESTIMONIALS SLIDER
+       ========================================================================= -->
+  <section class="testimonials-section">
+    <div class="container">
+      <div style="text-align:center; max-width:620px; margin:0 auto 2rem;">
+        <span class="section-pretitle">Buyer & Supplier Stories</span>
+        <h2 class="section-title">Trusted by Thousands of B2B Leaders</h2>
+        <p class="section-subtitle">Real experiences from enterprises and wholesale distributors.</p>
+      </div>
+
+      <div class="testimonials-slider-wrap">
+        <div class="testimonial-track" id="testimonialTrack">
+          
+          <!-- Testimonial 1 -->
+          <div class="testimonial-card">
+            <div class="testimonial-stars">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="testimonial-quote">
+              "We needed 20 tons of structural steel for our factory construction project in Pune. Within 3 hours of posting our requirement, 4 certified suppliers sent competitive quotations. We saved 18% compared to local offline vendors!"
+            </p>
+            <div class="testimonial-author">
+              <div class="author-avatar">VK</div>
+              <div>
+                <h4 class="author-name">Vikram Kulkarni</h4>
+                <p class="author-role">Procurement Director &bull; Kulkarni Infra Buildcon Ltd.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Testimonial 2 -->
+          <div class="testimonial-card">
+            <div class="testimonial-stars">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="testimonial-quote">
+              "Listing our solar inverters on NexTeck B2B expanded our dealer distribution network from 2 states to pan-India within six months. The buyer inquiries are genuine and verified."
+            </p>
+            <div class="testimonial-author">
+              <div class="author-avatar" style="background:#fff4eb; color:#FF7A00;">AS</div>
+              <div>
+                <h4 class="author-name">Anand Singhania</h4>
+                <p class="author-role">Founder & CEO &bull; Singhania Solar Tech</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="testimonial-nav">
+          <button type="button" class="testimonial-btn" id="testPrevBtn" aria-label="Previous Testimonial"><i class="fa-solid fa-chevron-left"></i></button>
+          <button type="button" class="testimonial-btn" id="testNextBtn" aria-label="Next Testimonial"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION 10: CTA BANNER (Post Your Requirement)
+       ========================================================================= -->
+  <section class="cta-banner-section">
+    <div class="container">
+      <div class="cta-banner">
+        <div class="cta-content">
+          <span class="cta-tag"><i class="fa-solid fa-bolt"></i> Ready to Source?</span>
+          <h2 class="cta-title">Looking for a Reliable Supplier or Manufacturer?</h2>
+          <p class="cta-desc">Submit your requirement once and let audited manufacturers compete to give you the lowest price and highest quality.</p>
+        </div>
+        <button type="button" class="btn-cta-post" data-open-modal>
+          <i class="fa-solid fa-file-pen"></i>
+          <span>Post Your Requirement Free</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION 11: FOOTER
+       ========================================================================= -->
+  <footer class="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        
+        <!-- About -->
+        <div class="footer-about">
+          <div class="brand-logo" style="margin-bottom:1rem;">
+            <div class="logo-badge" style="width:34px; height:34px; font-size:1rem;"><i class="fa-solid fa-industry"></i></div>
+            <span class="brand-name" style="color:#FFFFFF; font-size:1.15rem;">NEXTECK <span>B2B</span></span>
+          </div>
+          <p>
+            NexTeck B2B is a premier global marketplace connecting wholesale buyers directly with verified manufacturers, industrial suppliers, and trade exporters worldwide.
+          </p>
+          <div class="footer-social-links">
+            <a href="#" class="social-icon" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="#" class="social-icon" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="#" class="social-icon" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" class="social-icon" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+
+        <!-- Categories -->
+        <div>
+          <h4 class="footer-col-title">Top Categories</h4>
+          <ul class="footer-links">
+            <li><a href="#categories">Industrial Machinery</a></li>
+            <li><a href="#categories">Electricals & Solar Panels</a></li>
+            <li><a href="#categories">TMT Steel & Construction</a></li>
+            <li><a href="#categories">Chemicals & Industrial Solvents</a></li>
+            <li><a href="#categories">Packaging Boxes & Tape</a></li>
+          </ul>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="footer-col-title">Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="#" data-open-modal>Post Your Requirement</a></li>
+            <li><a href="#products">Verified Supplier Directory</a></li>
+            <li><a href="#">Trade Assurance Rules</a></li>
+            <li><a href="#">Sell On NexTeck</a></li>
+            <li><a href="#">Help & Support Center</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact Details -->
+        <div>
+          <h4 class="footer-col-title">Contact & Offices</h4>
+          <ul class="footer-contact-list">
+            <li>
+              <i class="fa-solid fa-location-dot"></i>
+              <span><strong>Global HQ:</strong> 25 Bank Street, Canary Wharf, London E14 5JP, UK</span>
+            </li>
+            <li>
+              <i class="fa-solid fa-location-dot"></i>
+              <span><strong>India Hub:</strong> MIDC Industrial Complex, Bhosari, Pune 411026</span>
+            </li>
+            <li>
+              <i class="fa-solid fa-envelope"></i>
+              <span>support@international.nexteck.uk</span>
+            </li>
+            <li>
+              <i class="fa-solid fa-phone"></i>
+              <span>+91 98765 43210 / +44 20 7946 0912</span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 NexTeck B2B International. All rights reserved.</p>
+        <div class="footer-legal-links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Use</a>
+          <a href="#">Security</a>
+          <a href="#">Site Map</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       POST REQUIREMENT MODAL (Shared Popup for All CTA Buttons)
+       ========================================================================= -->
+  <div class="modal-overlay" id="requirementModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-window">
+      
+      <div class="modal-header-strip"></div>
+
+      <div class="modal-header">
+        <div>
+          <span class="modal-pretitle"><i class="fa-solid fa-bolt"></i> Instant Sourcing Assistant</span>
+          <h3 class="modal-title" id="modalTitle">Tell us what you need</h3>
+          <p class="modal-subtitle">Receive customized quotations directly from verified manufacturers.</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="modalCloseBtn" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Form Container -->
+      <div class="modal-body" id="modalFormWrapper">
+        <form id="modalRequirementForm" class="modal-form" novalidate>
+          
+          <!-- Honeypot Hidden Field (Spam Protection) -->
+          <input type="text" id="modalHoneypot" name="website_url" style="display:none !important;" tabindex="-1" autocomplete="off">
+
+          <!-- 1. Product Name -->
+          <div class="form-group">
+            <label class="form-label" for="modalProductName">What do you want to buy? <span>*</span></label>
+            <input type="text" id="modalProductName" class="form-input" placeholder="e.g. CNC Lathe Machine, TMT Rebar, Solar Inverter...">
+            <div class="error-msg" id="errModalProduct"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+          </div>
+
+          <!-- 2. Quantity + Unit -->
+          <div class="input-group">
+            <div class="form-group" style="flex:1;">
+              <label class="form-label" for="modalQuantity">Quantity <span>*</span></label>
+              <input type="number" id="modalQuantity" class="form-input" min="1" placeholder="e.g. 50">
+              <div class="error-msg" id="errModalQuantity"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+            </div>
+            <div class="form-group" style="width:140px;">
+              <label class="form-label" for="modalUnit">Unit <span>*</span></label>
+              <select id="modalUnit" class="form-select">
+                <option value="Piece">Piece</option>
+                <option value="Kg">Kg</option>
+                <option value="Ton">Ton</option>
+                <option value="Meter">Meter</option>
+                <option value="Set">Set</option>
+                <option value="Box">Box</option>
+                <option value="Liter">Liter</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 3. Requirement Type (Radio Pill Toggles) -->
+          <div class="form-group">
+            <label class="form-label">Requirement Type</label>
+            <div class="radio-group">
+              <label>
+                <input type="radio" name="req_type" value="One-time" class="radio-input" checked>
+                <span class="radio-label">One-time Purchase</span>
+              </label>
+              <label>
+                <input type="radio" name="req_type" value="Recurring" class="radio-input">
+                <span class="radio-label">Monthly / Recurring</span>
+              </label>
+              <label>
+                <input type="radio" name="req_type" value="Bulk" class="radio-input">
+                <span class="radio-label">Bulk Wholesale</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 4. Your Name -->
+          <div class="form-group">
+            <label class="form-label" for="modalName">Your Name <span>*</span></label>
+            <input type="text" id="modalName" class="form-input" placeholder="e.g. Rajesh Sharma">
+            <div class="error-msg" id="errModalName"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+          </div>
+
+          <!-- 5. Mobile Number with Country Code Dropdown -->
+          <div class="form-group">
+            <label class="form-label" for="modalMobile">Mobile Number <span>*</span></label>
+            <div class="phone-input-wrap">
+              <select id="modalCountryCode" class="phone-prefix" style="border:none; outline:none; cursor:pointer;" aria-label="Country Code">
+                <option value="+91">+91 (IN)</option>
+                <option value="+44">+44 (UK)</option>
+                <option value="+1">+1 (US)</option>
+                <option value="+971">+971 (AE)</option>
+                <option value="+49">+49 (DE)</option>
+              </select>
+              <input type="tel" id="modalMobile" class="form-input" maxlength="10" placeholder="10-digit mobile number">
+            </div>
+            <div class="error-msg" id="errModalMobile"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+          </div>
+
+          <!-- 6. Email Address -->
+          <div class="form-group">
+            <label class="form-label" for="modalEmail">Email Address <span>*</span></label>
+            <input type="email" id="modalEmail" class="form-input" placeholder="name@company.com">
+            <div class="error-msg" id="errModalEmail"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+          </div>
+
+          <!-- 7. City / Country -->
+          <div class="form-group">
+            <label class="form-label" for="modalCity">City / Destination <span>*</span></label>
+            <input type="text" id="modalCity" class="form-input" placeholder="e.g. Mumbai, Pune, Delhi, London...">
+            <div class="error-msg" id="errModalCity"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+          </div>
+
+          <!-- 8. Additional Details (Textarea, max 500 chars with counter) -->
+          <div class="form-group">
+            <label class="form-label" for="modalDetails">Additional Details / Technical Specs</label>
+            <textarea id="modalDetails" class="form-textarea" rows="3" maxlength="500" placeholder="Describe preferred material grade, brand, size, voltage, or delivery expectations..."></textarea>
+            <div class="char-counter" id="charCount">0 / 500</div>
+          </div>
+
+          <!-- 9. Checkbox: Terms agreement -->
+          <div class="form-group">
+            <label class="terms-label" for="modalTerms">
+              <input type="checkbox" id="modalTerms" checked>
+              <span>I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Privacy Policy</a> and authorize verified sellers to contact me.</span>
+            </label>
+            <div class="error-msg" id="errModalTerms"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn-submit-modal" id="btnModalSubmit">
+            <span id="modalBtnText"><i class="fa-solid fa-paper-plane"></i> Submit Requirement & Get Quotes</span>
+            <span class="spinner" id="modalSpinner"></span>
+          </button>
+
+        </form>
+      </div>
+
+      <!-- Success Screen State -->
+      <div class="modal-success-screen" id="modalSuccessScreen">
+        <div class="success-icon-wrap">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <h3 class="success-title">Requirement Posted Successfully!</h3>
+        <p class="success-desc">
+          Thank you! Your requirement has been broadcasted to verified manufacturers. You will receive customized quotes shortly.
+        </p>
+        <p style="font-size:0.8rem; font-weight:700; color:var(--primary); margin-bottom:1.5rem;">
+          Reference ID: <span id="successRefId">REQ-202611-001</span>
+        </p>
+        <button type="button" class="btn-close-success" id="btnSuccessClose">
+          Close Window
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script src="script.js"></script>
+</body>
+</html>
