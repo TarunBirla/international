@@ -46,12 +46,12 @@
                 </button>
 
                 <!-- 2. Start Selling -->
-                <a href="{{ route('register', ['role' => 'supplier']) }}" 
+                <!-- <a href="{{ route('register', ['role' => 'supplier']) }}" 
                    class="inline-flex items-center space-x-2 px-4 sm:px-5 py-2.5 bg-white text-emerald-700 hover:bg-slate-100 rounded-full font-extrabold text-xs sm:text-sm shadow-md transition transform hover:scale-[1.02] active:scale-95 flex-shrink-0">
                     <i class="fa-solid fa-chart-simple text-emerald-600 text-xs sm:text-sm"></i>
                     <span>Start Selling</span>
                     <i class="fa-solid fa-arrow-right text-[10px] text-emerald-600"></i>
-                </a>
+                </a> -->
 
                 <!-- 3. Sign In / My Account -->
                 @guest
@@ -305,91 +305,7 @@
     </div>
 </section>
 
-<!-- ==========================================
-     SECTION 3: RECENT BUYER REQUIREMENTS (RFQs)
-========================================== -->
-@if(isset($recentRfqs) && $recentRfqs->count() > 0)
-<section class="py-10 sm:py-12 bg-white border-b border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <!-- Section Header (Clean: No redundant Post Requirement button) -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-8 gap-3">
-            <div>
-                <div class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 mb-1">
-                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                    <span>Live Procurement Marketplace</span>
-                </div>
-                <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                    Recent Buyer Requirements
-                </h2>
-                <p class="text-slate-500 text-xs sm:text-sm mt-0.5">
-                    Live RFQs posted by verified wholesale buyers worldwide. Verified suppliers send quotations directly.
-                </p>
-            </div>
-            
-            <a href="{{ route('rfqs.index') }}" class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-800 transition flex items-center">
-                <span>View All RFQs</span>
-                <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
-            </a>
-        </div>
 
-        <!-- RFQs Cards Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            @foreach($recentRfqs as $rfq)
-                <div class="bg-white rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-lg transition p-4 sm:p-5 flex flex-col justify-between group relative overflow-hidden">
-                    
-                    <!-- Top Status Strip -->
-                    <div class="flex items-center justify-between mb-3 text-[10px] font-semibold">
-                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center space-x-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                            <span>Open for Quotes</span>
-                        </span>
-                        <span class="text-slate-400">
-                            {{ $rfq->created_at ? $rfq->created_at->diffForHumans() : 'Recently' }}
-                        </span>
-                    </div>
-
-                    <!-- Content -->
-                    <div class="space-y-2 mb-4">
-                        <h3 class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug group-hover:text-brand-700 transition line-clamp-1">
-                            {{ $rfq->product_name }}
-                        </h3>
-
-                        <!-- Quantity Badge -->
-                        <div class="inline-flex items-center space-x-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100 text-xs text-slate-800 font-bold">
-                            <i class="fa-solid fa-box text-slate-400 text-[10px]"></i>
-                            <span>Qty: {{ number_format($rfq->quantity) }} {{ $rfq->unit }}</span>
-                        </div>
-
-                        <!-- Destination -->
-                        <p class="text-[11px] text-slate-500 flex items-center truncate">
-                            <i class="fa-solid fa-location-dot text-rose-500 mr-1.5 text-xs"></i>
-                            <span>Destination: <strong class="text-slate-700">{{ $rfq->destination_country ?? 'United Kingdom' }}</strong></span>
-                        </p>
-
-                        <!-- Excerpt -->
-                        @if($rfq->technical_specifications)
-                            <p class="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-                                {{ Str::limit($rfq->technical_specifications, 90) }}
-                            </p>
-                        @endif
-                    </div>
-
-                    <!-- Action -->
-                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-                        <a href="{{ route('rfqs.show', $rfq->id) }}" class="text-[11px] font-bold text-brand-700 hover:text-brand-800 transition flex items-center">
-                            <span>View Lead Details</span>
-                            <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
-                        </a>
-                    </div>
-
-                </div>
-            @endforeach
-        </div>
-
-    </div>
-</section>
-@endif
 
 <!-- ==========================================
      SECTION 4: CORE PRODUCT CATEGORIES GRID (IndiaMART 5-Column Grid)
@@ -571,12 +487,23 @@
                         </a>
 
                         <!-- GET BEST PRICE BUTTON (Opens RFQ Modal with Auto-Fill) -->
-                        <button type="button" 
-                                onclick="window.openRfqModal('{{ addslashes($product->name) }}')" 
-                                class="text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-black bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-sm transition flex items-center justify-center space-x-1 cursor-pointer">
-                            <i class="fa-solid fa-tag text-[9px] sm:text-[10px]"></i>
-                            <span>Get Best Price</span>
-                        </button>
+                        @if($product->direct_purchase_enabled && !$product->price_on_request)
+                                    <form action="{{ route('cart.add') }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                        <input type="hidden" name="quantity" value="{{ $product->moq }}">
+                                        <button type="submit" class="w-full text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white transition flex items-center justify-center space-x-1">
+                                            <i class="fa-solid fa-cart-plus text-[9px] sm:text-[10px]"></i>
+                                            <span>Buy</span>
+                                        </button>
+                                    </form>
+                                @else
+                                    <button type="button" 
+                                            onclick="window.openRfqModal('{{ addslashes($product->name) }}')" 
+                                            class="text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer">
+                                        Get Latest Price
+                                    </button>
+                                @endif
                     </div>
                 </div>
             @endforeach
