@@ -117,7 +117,7 @@ class HomeController extends Controller
             'countries_count' => 18,
         ];
         $categoriesWithSubs = Category::with(['subcategories' => function ($q) {
-        $q->latest()->take(6);   // chahe to ->orderBy('sort_order')
+        $q->latest()->take(50);   // chahe to ->orderBy('sort_order')
     }])
     ->get();
 
