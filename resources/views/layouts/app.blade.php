@@ -115,14 +115,6 @@
                 <!-- Right Action Buttons -->
                 <div class="flex items-center space-x-2 sm:space-x-3">
                     
-                    <!-- Post Requirement (IndiaMART Style Header CTA) -->
-                    <button type="button" 
-                            onclick="window.openRfqModal()" 
-                            class="hidden md:inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-xs shadow-md shadow-orange-500/20 transition transform hover:scale-[1.02] cursor-pointer">
-                        <i class="fa-solid fa-file-pen text-xs"></i>
-                        <span>Post Requirement</span>
-                    </button>
-
                     <!-- Cart Link -->
                     @php
                         $cartCount = Auth::check() ? Auth::user()->cartItems()->count() : count(session('cart', []));
@@ -290,13 +282,12 @@
                 </a>
             </div>
 
-            <!-- Post RFQ CTA -->
-            <button type="button" 
-                    onclick="mobileMenuOpen = false; window.openRfqModal();" 
-                    class="w-full text-center py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md transition flex items-center justify-center space-x-1.5 cursor-pointer">
-                <i class="fa-solid fa-file-pen text-xs"></i>
-                <span>Post Free Requirement (RFQ)</span>
-            </button>
+            <!-- Browse Categories CTA -->
+            <a href="{{ route('categories.index') }}" 
+               class="block text-center py-3 bg-gradient-to-r from-brand-700 to-blue-700 hover:from-brand-800 hover:to-blue-800 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md transition">
+                <i class="fa-solid fa-boxes-stacked mr-1.5 text-xs"></i>
+                <span>Browse All Products & Categories</span>
+            </a>
 
             @auth
                 <!-- Mobile Auth Quick Links -->

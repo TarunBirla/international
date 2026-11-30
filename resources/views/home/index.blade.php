@@ -1,12 +1,113 @@
 @extends('layouts.app')
 
-@section('title', 'Mart — B2B Marketplace & Online Sourcing (IndiaMART Style)')
+@section('title', 'Mart — UK\'s Largest Online B2B Marketplace & Online Sourcing')
 
 @section('content')
 
 <!-- ==========================================
-     SECTION 1: HERO AREA (Left Category Sidebar + Hero Banner)
-     IndiaMART Signature Layout
+     TOP UK B2B MARKETPLACE HERO STRIP (Directly Under Header)
+     Exact Replica of IndiaMART Top Banner for UK
+========================================== -->
+<section class="relative bg-gradient-to-r from-[#172574] via-[#1f3299] to-[#182676] text-white overflow-hidden border-b border-blue-900/60 shadow-md">
+    
+    <!-- Background Subtle Curved Arcs / Geometric Rings (Like IndiaMART Signature Banner) -->
+    <div class="absolute inset-0 pointer-events-none opacity-20">
+        <div class="absolute -top-40 -left-20 w-96 h-96 rounded-full border border-white/20"></div>
+        <div class="absolute -top-24 left-1/4 w-[520px] h-[520px] rounded-full border border-white/15"></div>
+        <div class="absolute -top-10 right-10 w-[640px] h-[640px] rounded-full border border-white/10"></div>
+        <div class="absolute top-1/2 -right-40 w-96 h-96 rounded-full border border-white/20"></div>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+        
+        <!-- Top Row: Headline + 3 Action Pill Buttons -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 mb-5 sm:mb-6">
+            
+            <!-- Left Headline & Subtext -->
+            <div class="space-y-1">
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight leading-snug">
+                    UK's Largest Online <span class="font-extrabold text-white">B2B Marketplace</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-blue-200/90 font-medium">
+                    Connecting 2.5M+ Buyers with Trusted Sellers
+                </p>
+            </div>
+
+            <!-- Right: 3 White Pill Action Buttons (Image Replica) -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                
+                <!-- 1. Post Requirement (THE ONLY "POST REQUIREMENT" BUTTON ON THE ENTIRE HOMEPAGE) -->
+                <button type="button" 
+                        onclick="window.openRfqModal()" 
+                        class="inline-flex items-center space-x-2 px-4 sm:px-5 py-2.5 bg-white text-slate-900 hover:bg-slate-100 rounded-full font-extrabold text-xs sm:text-sm shadow-md transition transform hover:scale-[1.02] active:scale-95 cursor-pointer flex-shrink-0">
+                    <i class="fa-regular fa-file-lines text-slate-700 text-xs sm:text-sm"></i>
+                    <span>Post Requirement</span>
+                    <i class="fa-solid fa-arrow-right text-[10px] text-slate-500"></i>
+                </button>
+
+                <!-- 2. Start Selling -->
+                <a href="{{ route('register', ['role' => 'supplier']) }}" 
+                   class="inline-flex items-center space-x-2 px-4 sm:px-5 py-2.5 bg-white text-emerald-700 hover:bg-slate-100 rounded-full font-extrabold text-xs sm:text-sm shadow-md transition transform hover:scale-[1.02] active:scale-95 flex-shrink-0">
+                    <i class="fa-solid fa-chart-simple text-emerald-600 text-xs sm:text-sm"></i>
+                    <span>Start Selling</span>
+                    <i class="fa-solid fa-arrow-right text-[10px] text-emerald-600"></i>
+                </a>
+
+                <!-- 3. Sign In / My Account -->
+                @guest
+                    <a href="{{ route('login') }}" 
+                       class="inline-flex items-center space-x-2 px-4 sm:px-5 py-2.5 bg-white text-amber-700 hover:bg-slate-100 rounded-full font-extrabold text-xs sm:text-sm shadow-md transition transform hover:scale-[1.02] active:scale-95 flex-shrink-0">
+                        <i class="fa-regular fa-user text-amber-600 text-xs sm:text-sm"></i>
+                        <span>Sign In</span>
+                        <i class="fa-solid fa-arrow-right text-[10px] text-amber-600"></i>
+                    </a>
+                @else
+                    <a href="
+                        @if(Auth::user()->isSuperAdmin() || Auth::user()->isAdmin()) {{ route('admin.dashboard') }}
+                        @elseif(Auth::user()->isSupplier()) {{ route('supplier.dashboard') }}
+                        @else {{ route('buyer.dashboard') }}
+                        @endif
+                    " class="inline-flex items-center space-x-2 px-4 sm:px-5 py-2.5 bg-white text-brand-700 hover:bg-slate-100 rounded-full font-extrabold text-xs sm:text-sm shadow-md transition transform hover:scale-[1.02] active:scale-95 flex-shrink-0">
+                        <i class="fa-regular fa-user text-brand-600 text-xs sm:text-sm"></i>
+                        <span>Dashboard</span>
+                        <i class="fa-solid fa-arrow-right text-[10px] text-brand-600"></i>
+                    </a>
+                @endguest
+
+            </div>
+
+        </div>
+
+        <!-- Bottom Stats Strip (Exactly as shown in image) -->
+        <div class="pt-3.5 sm:pt-4 border-t border-white/15 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 text-white">
+            
+            <div class="flex items-baseline space-x-1.5 sm:space-x-2">
+                <span class="text-lg sm:text-xl md:text-2xl font-black text-white">2.5M+</span>
+                <span class="text-[10px] sm:text-xs text-blue-200 uppercase font-bold tracking-wider">Buyers</span>
+            </div>
+
+            <div class="flex items-baseline space-x-1.5 sm:space-x-2">
+                <span class="text-lg sm:text-xl md:text-2xl font-black text-white">150K+</span>
+                <span class="text-[10px] sm:text-xs text-blue-200 uppercase font-bold tracking-wider">Sellers</span>
+            </div>
+
+            <div class="flex items-baseline space-x-1.5 sm:space-x-2">
+                <span class="text-lg sm:text-xl md:text-2xl font-black text-white">12M+</span>
+                <span class="text-[10px] sm:text-xs text-blue-200 uppercase font-bold tracking-wider">Products & Services</span>
+            </div>
+
+            <div class="flex items-baseline space-x-1.5 sm:space-x-2">
+                <span class="text-lg sm:text-xl md:text-2xl font-black text-white">25+ Years</span>
+                <span class="text-[10px] sm:text-xs text-blue-200 uppercase font-bold tracking-wider">Empowering Businesses</span>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- ==========================================
+     SECTION 2: SEARCH & CATEGORY DIRECTORY (Left Sidebar + Search Hero)
 ========================================== -->
 <section class="bg-slate-50 border-b border-slate-200/80 py-5 sm:py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -88,13 +189,12 @@
                 </div>
             </div>
 
-            <!-- Right Hero Banner (Desktop: 9 Cols, Mobile: Full Width) -->
+            <!-- Right Hero Search Area (Desktop: 9 Cols, Mobile: Full Width) -->
             <div class="lg:col-span-9 space-y-4">
                 
-                <!-- Main Visual Banner -->
+                <!-- Main Search Banner -->
                 <div class="relative bg-gradient-to-br from-brand-900 via-brand-800 to-slate-900 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-10 text-white shadow-xl overflow-hidden border border-slate-700/50">
                     
-                    <!-- Decorative Background Patterns -->
                     <div class="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-brand-500/10 blur-3xl pointer-events-none"></div>
                     <div class="absolute -left-20 -top-20 w-80 h-80 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
 
@@ -107,13 +207,13 @@
                         </div>
 
                         <!-- Main Headline -->
-                        <h1 class="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
+                        <h2 class="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-white leading-tight">
                             Source Products at <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-amber-300">Factory Rates</span> Directly
-                        </h1>
+                        </h2>
 
                         <!-- Sub-text -->
                         <p class="text-xs sm:text-base text-slate-300 leading-relaxed max-w-2xl font-normal">
-                            Post your requirement once. Receive customized price quotations directly from verified factories across India, China, Europe & UK.
+                            Search products, machinery and materials from verified factories across India, China, Europe & UK.
                         </p>
 
                         <!-- IndiaMART-Style Big Search Bar -->
@@ -155,23 +255,17 @@
                             </form>
                         </div>
 
-                        <!-- CTA Row with Prominent "Post Your Requirement" Button -->
-                        <div class="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
-                            
-                            <!-- THE HERO "POST REQUIREMENT" BUTTON (Opens Modal) -->
-                            <button type="button" 
-                                    onclick="window.openRfqModal()" 
-                                    class="px-5 sm:px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-white font-black text-xs sm:text-sm shadow-xl shadow-orange-500/30 hover:shadow-orange-500/50 transition transform hover:scale-[1.02] active:scale-95 flex items-center space-x-2 cursor-pointer">
-                                <i class="fa-solid fa-file-pen text-sm"></i>
-                                <span>Post Your Requirement</span>
-                                <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] bg-white/25 uppercase font-bold tracking-wider">Free</span>
-                            </button>
-
-                            <!-- Secondary Suppliers Link -->
+                        <!-- Secondary Links (No duplicate Post Requirement button!) -->
+                        <div class="pt-1 flex flex-wrap items-center gap-3">
                             <a href="{{ route('suppliers.index') }}" 
-                               class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm backdrop-blur-md transition flex items-center space-x-2 border border-white/15">
+                               class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm backdrop-blur-md transition flex items-center space-x-2 border border-white/15">
                                 <i class="fa-solid fa-industry text-slate-300"></i>
                                 <span>Browse Verified Suppliers</span>
+                            </a>
+                            <a href="{{ route('categories.index') }}" 
+                               class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm backdrop-blur-md transition flex items-center space-x-2 border border-white/15">
+                                <i class="fa-solid fa-folder-tree text-slate-300"></i>
+                                <span>Explore Categories</span>
                             </a>
                         </div>
 
@@ -212,76 +306,13 @@
 </section>
 
 <!-- ==========================================
-     SECTION 2: STATS STRIP (IndiaMART Style Metric Counters)
-========================================== -->
-<section class="py-6 sm:py-8 bg-white border-b border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-            
-            <!-- Stat 1: Verified Suppliers -->
-            <div class="flex items-center space-x-3 sm:space-x-4 p-3 sm:p-4 rounded-2xl bg-slate-50/80 border border-slate-100">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
-                    <i class="fa-solid fa-industry"></i>
-                </div>
-                <div>
-                    <span class="text-lg sm:text-2xl font-black text-slate-900 block leading-tight">
-                        {{ isset($stats['suppliers_count']) && $stats['suppliers_count'] > 0 ? number_format($stats['suppliers_count']) . '+' : '150,000+' }}
-                    </span>
-                    <span class="text-[11px] sm:text-xs text-slate-500 font-semibold">Verified Suppliers</span>
-                </div>
-            </div>
-
-            <!-- Stat 2: Active Buyers -->
-            <div class="flex items-center space-x-3 sm:space-x-4 p-3 sm:p-4 rounded-2xl bg-slate-50/80 border border-slate-100">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
-                    <i class="fa-solid fa-users"></i>
-                </div>
-                <div>
-                    <span class="text-lg sm:text-2xl font-black text-slate-900 block leading-tight">
-                        {{ isset($stats['buyers_count']) && $stats['buyers_count'] > 0 ? number_format($stats['buyers_count']) . '+' : '2.4M+' }}
-                    </span>
-                    <span class="text-[11px] sm:text-xs text-slate-500 font-semibold">Active Global Buyers</span>
-                </div>
-            </div>
-
-            <!-- Stat 3: Listed Products -->
-            <div class="flex items-center space-x-3 sm:space-x-4 p-3 sm:p-4 rounded-2xl bg-slate-50/80 border border-slate-100">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
-                    <i class="fa-solid fa-boxes-stacked"></i>
-                </div>
-                <div>
-                    <span class="text-lg sm:text-2xl font-black text-slate-900 block leading-tight">
-                        {{ isset($stats['products_count']) && $stats['products_count'] > 0 ? number_format($stats['products_count']) . '+' : '12M+' }}
-                    </span>
-                    <span class="text-[11px] sm:text-xs text-slate-500 font-semibold">Wholesale Products</span>
-                </div>
-            </div>
-
-            <!-- Stat 4: Sourcing Hubs -->
-            <div class="flex items-center space-x-3 sm:space-x-4 p-3 sm:p-4 rounded-2xl bg-slate-50/80 border border-slate-100">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
-                    <i class="fa-solid fa-earth-americas"></i>
-                </div>
-                <div>
-                    <span class="text-lg sm:text-2xl font-black text-slate-900 block leading-tight">
-                        {{ isset($stats['countries_count']) ? $stats['countries_count'] . '+ Countries' : '80+ Hubs' }}
-                    </span>
-                    <span class="text-[11px] sm:text-xs text-slate-500 font-semibold">Global Trade Corridors</span>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</section>
-
-<!-- ==========================================
      SECTION 3: RECENT BUYER REQUIREMENTS (RFQs)
-     Signature IndiaMART "Recent Buy Leads" Section
 ========================================== -->
-<!-- @if(isset($recentRfqs) && $recentRfqs->count() > 0)
+@if(isset($recentRfqs) && $recentRfqs->count() > 0)
 <section class="py-10 sm:py-12 bg-white border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
+        <!-- Section Header (Clean: No redundant Post Requirement button) -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-8 gap-3">
             <div>
                 <div class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 mb-1">
@@ -296,24 +327,18 @@
                 </p>
             </div>
             
-            <div class="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
-                <button type="button" 
-                        onclick="window.openRfqModal()" 
-                        class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition flex items-center space-x-1.5 cursor-pointer">
-                    <i class="fa-solid fa-file-pen text-xs"></i>
-                    <span>Post Requirement</span>
-                </button>
-                <a href="{{ route('rfqs.index') }}" class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-800 transition flex items-center">
-                    <span>View All </span>
-                    <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
-                </a>
-            </div>
+            <a href="{{ route('rfqs.index') }}" class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-800 transition flex items-center">
+                <span>View All RFQs</span>
+                <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
+            </a>
         </div>
 
+        <!-- RFQs Cards Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             @foreach($recentRfqs as $rfq)
                 <div class="bg-white rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-lg transition p-4 sm:p-5 flex flex-col justify-between group relative overflow-hidden">
                     
+                    <!-- Top Status Strip -->
                     <div class="flex items-center justify-between mb-3 text-[10px] font-semibold">
                         <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center space-x-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
@@ -324,21 +349,25 @@
                         </span>
                     </div>
 
+                    <!-- Content -->
                     <div class="space-y-2 mb-4">
                         <h3 class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug group-hover:text-brand-700 transition line-clamp-1">
                             {{ $rfq->product_name }}
                         </h3>
 
+                        <!-- Quantity Badge -->
                         <div class="inline-flex items-center space-x-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100 text-xs text-slate-800 font-bold">
                             <i class="fa-solid fa-box text-slate-400 text-[10px]"></i>
                             <span>Qty: {{ number_format($rfq->quantity) }} {{ $rfq->unit }}</span>
                         </div>
 
+                        <!-- Destination -->
                         <p class="text-[11px] text-slate-500 flex items-center truncate">
                             <i class="fa-solid fa-location-dot text-rose-500 mr-1.5 text-xs"></i>
                             <span>Destination: <strong class="text-slate-700">{{ $rfq->destination_country ?? 'United Kingdom' }}</strong></span>
                         </p>
 
+                        <!-- Excerpt -->
                         @if($rfq->technical_specifications)
                             <p class="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
                                 {{ Str::limit($rfq->technical_specifications, 90) }}
@@ -346,16 +375,12 @@
                         @endif
                     </div>
 
-                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                        <a href="{{ route('rfqs.show', $rfq->id) }}" class="text-[11px] font-bold text-slate-600 hover:text-brand-700 transition">
-                            View Lead &rarr;
+                    <!-- Action -->
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <a href="{{ route('rfqs.show', $rfq->id) }}" class="text-[11px] font-bold text-brand-700 hover:text-brand-800 transition flex items-center">
+                            <span>View Lead Details</span>
+                            <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
                         </a>
-                        <button type="button" 
-                                onclick="window.openRfqModal('{{ addslashes($rfq->product_name) }}')" 
-                                class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-extrabold text-[11px] transition flex items-center space-x-1 cursor-pointer">
-                            <i class="fa-solid fa-copy text-[10px]"></i>
-                            <span>Post Similar</span>
-                        </button>
                     </div>
 
                 </div>
@@ -364,7 +389,7 @@
 
     </div>
 </section>
-@endif -->
+@endif
 
 <!-- ==========================================
      SECTION 4: CORE PRODUCT CATEGORIES GRID (IndiaMART 5-Column Grid)
@@ -435,7 +460,7 @@
 </section>
 
 <!-- ==========================================
-     SECTION 4.1: POPULAR SUBCATEGORIES CARDS
+     SECTION 5: POPULAR SUBCATEGORIES CARDS
 ========================================== -->
 @if(isset($popularSubcategories) && $popularSubcategories->count() > 0)
 <section class="py-10 sm:py-12 bg-white border-b border-slate-200/80">
@@ -473,7 +498,7 @@
 @endif
 
 <!-- ==========================================
-     SECTION 5: FEATURED PRODUCTS (With "Get Latest Price" Modal Trigger)
+     SECTION 6: FEATURED PRODUCTS (With "Get Best Price" Quote Trigger)
 ========================================== -->
 <section class="py-10 sm:py-12 bg-slate-50/70 border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -481,7 +506,7 @@
             <div>
                 <span class="text-[10px] sm:text-xs font-bold text-brand-700 uppercase tracking-wider block">Verified Listings</span>
                 <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Featured Products</h2>
-                <p class="text-slate-500 text-xs sm:text-sm mt-0.5">Click "Get Latest Price" to receive direct quotes from manufacturers.</p>
+                <p class="text-slate-500 text-xs sm:text-sm mt-0.5">Click "Get Best Price" to receive direct quotes from manufacturers.</p>
             </div>
             <a href="{{ route('products.index') }}" class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-800 transition flex items-center">
                 <span>View All Products</span>
@@ -539,29 +564,19 @@
                         </div>
                     </div>
 
-                    <!-- Card Actions: IndiaMART Style "Get Latest Price" + Details -->
+                    <!-- Card Actions -->
                     <div class="p-2.5 sm:p-3.5 pt-0 grid grid-cols-2 gap-1.5 sm:gap-2">
                         <a href="{{ route('products.show', $product->slug) }}" class="text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
                             Details
                         </a>
 
-                         @if($product->direct_purchase_enabled && !$product->price_on_request)
-                                    <form action="{{ route('cart.add') }}" method="POST">
-                                        @csrf
-                                        <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                        <input type="hidden" name="quantity" value="{{ $product->moq }}">
-                                        <button type="submit" class="w-full text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white transition flex items-center justify-center space-x-1">
-                                            <i class="fa-solid fa-cart-plus text-[9px] sm:text-[10px]"></i>
-                                            <span>Buy</span>
-                                        </button>
-                                    </form>
-                                @else
-                                    <button type="button" 
-                                            onclick="window.openRfqModal('{{ addslashes($product->name) }}')" 
-                                            class="text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer">
-                                        Get Latest Price
-                                    </button>
-                                @endif
+                        <!-- GET BEST PRICE BUTTON (Opens RFQ Modal with Auto-Fill) -->
+                        <button type="button" 
+                                onclick="window.openRfqModal('{{ addslashes($product->name) }}')" 
+                                class="text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-black bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-sm transition flex items-center justify-center space-x-1 cursor-pointer">
+                            <i class="fa-solid fa-tag text-[9px] sm:text-[10px]"></i>
+                            <span>Get Best Price</span>
+                        </button>
                     </div>
                 </div>
             @endforeach
@@ -570,7 +585,7 @@
 </section>
 
 <!-- ==========================================
-     SECTION 6: TOP SOURCING CITIES & HUBS
+     SECTION 7: TOP SOURCING CITIES & HUBS
 ========================================== -->
 @if(isset($topCities) && $topCities->count() > 0)
 <section class="py-10 sm:py-12 bg-white border-b border-slate-200/80">
@@ -610,7 +625,7 @@
 @endif
 
 <!-- ==========================================
-     SECTION 7: HOW IT WORKS (3 Simple Steps)
+     SECTION 8: HOW IT WORKS (3 Simple Steps)
 ========================================== -->
 <section class="py-12 sm:py-16 bg-slate-50/70 border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -629,15 +644,8 @@
                 </div>
                 <h3 class="font-bold text-slate-900 text-base">Post Your Requirement</h3>
                 <p class="text-xs text-slate-500 leading-relaxed">
-                    Click "Post Requirement" and enter your product name, estimated quantity, and delivery destination.
+                    Click "Post Requirement" at the top banner and enter your product name, estimated quantity, and delivery destination.
                 </p>
-                <div class="pt-2">
-                    <button type="button" 
-                            onclick="window.openRfqModal()" 
-                            class="text-xs font-extrabold text-amber-600 hover:text-amber-700 transition cursor-pointer">
-                        Post Requirement Now &rarr;
-                    </button>
-                </div>
             </div>
 
             <!-- Step 2 -->
@@ -667,7 +675,7 @@
 </section>
 
 <!-- ==========================================
-     SECTION 8: CTA BANNER (IndiaMART Style Action Bar)
+     SECTION 9: CTA BANNER
 ========================================== -->
 <section class="py-12 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -679,15 +687,14 @@
                     <span class="text-xs font-bold uppercase tracking-wider text-amber-300">For Buyers</span>
                     <h3 class="text-xl sm:text-2xl font-black text-white mt-1 mb-2">Looking for a Wholesale Supplier?</h3>
                     <p class="text-xs text-blue-100 mb-6 leading-relaxed">
-                        Submit your requirement and let top verified manufacturers send you their best price quotes.
+                        Explore thousands of verified manufacturers, calculate landed duty, and buy with full confidence.
                     </p>
                 </div>
                 <div>
-                    <button type="button" 
-                            onclick="window.openRfqModal()" 
-                            class="inline-flex items-center px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-xs shadow-md transition transform hover:scale-105 cursor-pointer">
-                        <i class="fa-solid fa-file-pen mr-2"></i> Post Your Requirement
-                    </button>
+                    <a href="{{ route('products.index') }}" 
+                       class="inline-flex items-center px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-xs shadow-md transition transform hover:scale-105">
+                        <i class="fa-solid fa-boxes-stacked mr-2"></i> Browse Wholesale Products
+                    </a>
                 </div>
             </div>
 
@@ -701,7 +708,8 @@
                     </p>
                 </div>
                 <div>
-                    <a href="{{ route('register', ['role' => 'supplier']) }}" class="inline-flex items-center px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition transform hover:scale-105">
+                    <a href="{{ route('register', ['role' => 'supplier']) }}" 
+                       class="inline-flex items-center px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition transform hover:scale-105">
                         <i class="fa-solid fa-store mr-2"></i> Register as Supplier
                     </a>
                 </div>

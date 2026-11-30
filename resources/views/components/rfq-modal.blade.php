@@ -307,22 +307,6 @@
     </div>
 </div>
 
-<!-- Floating "Post Requirement" Button (IndiaMART Style) -->
-<div id="floatingRfqContainer" class="fixed bottom-5 right-5 sm:bottom-8 sm:right-8 z-40">
-    <button type="button" 
-            onclick="window.openRfqModal()" 
-            class="group relative flex items-center space-x-2.5 px-4 sm:px-5 py-3 sm:py-3.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-xs sm:text-sm rounded-full shadow-2xl shadow-orange-500/40 hover:shadow-orange-500/60 transition transform hover:-translate-y-1 active:scale-95 cursor-pointer">
-        
-        <!-- Pulsing Ring -->
-        <span class="absolute -inset-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 opacity-40 blur-xs group-hover:opacity-75 animate-pulse"></span>
-        
-        <span class="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/20 flex items-center justify-center text-white text-xs sm:text-sm">
-            <i class="fa-solid fa-file-pen"></i>
-        </span>
-        <span class="relative font-black tracking-tight">Post Requirement</span>
-    </button>
-</div>
-
 <!-- JavaScript Engine for Modal (AJAX, Focus Trap, Auto-fill, Inline Validation) -->
 <script>
 (function() {
