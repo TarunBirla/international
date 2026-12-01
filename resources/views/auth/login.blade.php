@@ -3,19 +3,19 @@
 @section('title', 'Sign In — Mart')
 
 @section('content')
-    <div class="min-h-[75vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-white">
-        <div class="max-w-md w-full space-y-6">
+    <div class="min-h-[70vh] flex items-center justify-center py-6 lg:py-12 px-3.5 sm:px-6 lg:px-8 bg-slate-50 lg:bg-white">
+        <div class="max-w-md w-full space-y-5 lg:space-y-6">
 
             <div class="text-center">
                 <div
                     class="w-12 h-12 rounded-2xl bg-brand-700 text-white font-black text-2xl flex items-center justify-center mx-auto shadow-md mb-3">
                     <i class="fa-solid fa-bag-shopping"></i>
                 </div>
-                <h1 class="text-2xl font-black text-slate-900 tracking-tight">Sign In to Mart</h1>
+                <h1 class="text-xl lg:text-2xl font-black text-slate-900 tracking-tight">Sign In to Mart</h1>
                 <p class="text-xs text-slate-500 mt-1">Access your procurement dashboard, RFQs, quotations and orders.</p>
             </div>
 
-            <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
+            <div class="bg-white rounded-2xl lg:rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm">
                 <form action="{{ route('login') }}" method="POST" class="space-y-4">
                     @csrf
                     <div>

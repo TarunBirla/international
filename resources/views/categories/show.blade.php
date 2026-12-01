@@ -3,36 +3,36 @@
 @section('title', $category->name . ' — Mart')
 
 @section('content')
-<div class="bg-slate-50 border-b border-slate-200 py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center space-x-2 text-xs text-slate-500 mb-2">
+<div class="bg-slate-50 border-b border-slate-200 py-4 lg:py-8">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1.5 lg:mb-2 overflow-x-auto no-scrollbar whitespace-nowrap">
             <a href="{{ route('home') }}" class="hover:text-brand-700">Home</a>
             <span>/</span>
             <a href="{{ route('categories.index') }}" class="hover:text-brand-700">Categories</a>
             <span>/</span>
             <span class="text-slate-900 font-semibold">{{ $category->name }}</span>
         </div>
-        <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-3 lg:space-x-4">
             <img src="{{ $category->image_url }}" alt="{{ $category->name }}" 
-                 class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border border-slate-200 shadow-sm flex-shrink-0"
+                 class="w-12 h-12 lg:w-16 lg:h-16 rounded-xl lg:rounded-2xl object-cover border border-slate-200 shadow-sm flex-shrink-0"
                  loading="lazy">
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $category->name }}</h1>
-                <p class="text-slate-600 text-xs sm:text-sm mt-0.5">{{ $category->description ?? 'Browse verified industrial suppliers for ' . $category->name }}</p>
+            <div class="min-w-0">
+                <h1 class="text-lg lg:text-3xl font-black text-slate-900 tracking-tight truncate">{{ $category->name }}</h1>
+                <p class="text-slate-600 text-xs sm:text-sm mt-0.5 line-clamp-2 sm:line-clamp-none">{{ $category->description ?? 'Browse verified industrial suppliers for ' . $category->name }}</p>
             </div>
         </div>
     </div>
 </div>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- Subcategories Grid (Image + Name Cards) -->
+<div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 lg:py-8">
+    <!-- Subcategories (Horizontal App Rail on Mobile, 6-col Grid on Desktop) -->
     @if($category->subcategories->isNotEmpty())
-        <div class="mb-10 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-xs">
-            <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3.5">Subcategories in {{ $category->name }}</h2>
-            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3 sm:gap-4">
+        <div class="mb-5 lg:mb-10 bg-white p-3.5 sm:p-6 rounded-2xl lg:rounded-3xl border border-slate-200 shadow-xs">
+            <h2 class="text-[10px] lg:text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 lg:mb-3.5">Subcategories in {{ $category->name }}</h2>
+            <div class="flex sm:grid sm:grid-cols-4 md:grid-cols-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory no-scrollbar mobile-scroll-rail -mx-1 px-1 sm:mx-0 sm:px-0 gap-2.5 sm:gap-4">
                 @foreach($category->subcategories as $sub)
                     <a href="{{ route('categories.show', $sub->slug) }}" 
-                       class="group bg-slate-50/70 hover:bg-white p-2.5 rounded-2xl border border-slate-200/80 hover:border-brand-500 hover:shadow-md transition flex flex-col items-center text-center">
+                       class="w-[112px] sm:w-auto flex-shrink-0 snap-start group bg-slate-50/70 hover:bg-white p-2 sm:p-2.5 rounded-2xl border border-slate-200/80 hover:border-brand-500 hover:shadow-md active:scale-95 transition flex flex-col items-center text-center">
                         <div class="w-full aspect-square rounded-xl bg-white overflow-hidden mb-2 relative border border-slate-100 shadow-xs">
                             <img src="{{ $sub->image_url }}" alt="{{ $sub->name }}" 
                                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300"

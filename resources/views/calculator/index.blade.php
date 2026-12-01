@@ -6,26 +6,26 @@
 
 @section('content')
 @if(!auth()->check())
-<div class="bg-white border-b border-slate-100 py-8 mb-6">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center space-x-2 text-xs text-slate-500 mb-2">
+<div class="bg-white border-b border-slate-100 py-4 lg:py-8 mb-3 lg:mb-6">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1.5 lg:mb-2">
             <a href="{{ route('home') }}" class="hover:text-brand-700">Home</a>
             <span>/</span>
             <span class="text-slate-900 font-semibold">UK Import Duty Calculator</span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">UK Import Duty & VAT Landed Cost Calculator</h1>
-        <p class="text-slate-600 text-xs sm:text-sm mt-1">
+        <h1 class="text-lg lg:text-3xl font-black text-slate-900 tracking-tight">UK Import Duty & VAT Landed Cost Calculator</h1>
+        <p class="text-slate-600 text-xs sm:text-sm mt-0.5 lg:mt-1">
             Accurately calculate your total landed cost into the United Kingdom before placing purchase orders from India, China, and Europe.
         </p>
     </div>
 </div>
 @endif
 
-<div class="{{ auth()->check() ? 'space-y-6' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10' }}">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<div class="{{ auth()->check() ? 'space-y-6' : 'max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 lg:py-10' }}">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
         
         <!-- Left 7 Cols: Calculator Input Form -->
-        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-7 shadow-sm">
+        <div class="lg:col-span-7 bg-white rounded-2xl lg:rounded-3xl border border-slate-200 p-4 sm:p-7 shadow-sm">
             <h2 class="text-base font-black text-slate-900 mb-4 flex items-center">
                 <i class="fa-solid fa-calculator text-brand-700 mr-2"></i> Shipment & Commodity Details
             </h2>

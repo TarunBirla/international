@@ -3,21 +3,34 @@
 @section('title', 'Verified Suppliers Directory — Mart')
 
 @section('content')
-<div class="bg-white border-b border-slate-100 py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center space-x-2 text-xs text-slate-500 mb-2">
+<div class="bg-white border-b border-slate-100 py-4 lg:py-8">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1.5 lg:mb-2">
             <a href="{{ route('home') }}" class="hover:text-brand-700">Home</a>
             <span>/</span>
             <span class="text-slate-900 font-semibold">Suppliers Directory</span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Verified Manufacturers & Exporters</h1>
-        <p class="text-slate-600 text-xs sm:text-sm mt-1">Directly connect with audited manufacturing facilities in India, China, Germany, and the UK.</p>
+        <h1 class="text-lg lg:text-3xl font-black text-slate-900 tracking-tight">Verified Manufacturers & Exporters</h1>
+        <p class="text-slate-600 text-xs sm:text-sm mt-0.5 lg:mt-1">Directly connect with audited manufacturing facilities in India, China, Germany, and the UK.</p>
     </div>
 </div>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 lg:py-8" x-data="{ supplierFilterOpen: false }">
+    <!-- Mobile Filter Toggle -->
+    <div class="sm:hidden mb-3 flex items-center justify-between gap-2">
+        <button @click="supplierFilterOpen = !supplierFilterOpen" type="button"
+                class="flex-1 flex items-center justify-between px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs font-bold text-slate-800 shadow-xs">
+            <span class="flex items-center space-x-2">
+                <i class="fa-solid fa-sliders text-brand-700"></i>
+                <span>Filter Suppliers</span>
+            </span>
+            <i class="fa-solid text-slate-400" :class="supplierFilterOpen ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+        </button>
+    </div>
+
     <!-- Filters Bar -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm mb-8">
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm mb-5 lg:mb-8"
+         :class="supplierFilterOpen ? 'block' : 'hidden sm:block'">
         <form action="{{ route('suppliers.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>
                 <input type="text" name="q" value="{{ request('q') }}" placeholder="Search company, plant capabilities..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">

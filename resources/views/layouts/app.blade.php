@@ -2,8 +2,12 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0358a1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="manifest" href="/manifest.json">
     <title>@yield('title', 'Mart — B2B Marketplace & Sourcing')</title>
     <meta name="description" content="@yield('meta_description', 'Mart connects verified manufacturers and suppliers with wholesale buyers. Simple B2B sourcing, instant quotations, and trade assurance.')">
 
@@ -59,16 +63,133 @@
             color: #1e293b;
         }
         [x-cloak] { display: none !important; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+        @media (max-width: 1023px) {
+            html, body {
+                background-color: #f4f6f9;
+                -webkit-tap-highlight-color: transparent;
+                overscroll-behavior-y: contain;
+            }
+            .mobile-scroll-rail {
+                -webkit-overflow-scrolling: touch;
+                scroll-behavior: smooth;
+            }
+        }
     </style>
     @stack('styles')
 </head>
 <body class="bg-white text-slate-800 antialiased flex flex-col min-h-screen">
 
-   
+    @php
+        $cartCount = Auth::check() ? Auth::user()->cartItems()->count() : count(session('cart', []));
+        $dashboardUrl = route('login');
+        if (Auth::check()) {
+            if (Auth::user()->isSuperAdmin() || Auth::user()->isAdmin()) {
+                $dashboardUrl = route('admin.dashboard');
+            } elseif (Auth::user()->isSupplier()) {
+                $dashboardUrl = route('supplier.dashboard');
+            } elseif (Auth::user()->isLogistics()) {
+                $dashboardUrl = route('logistics.dashboard');
+            } elseif (Auth::user()->isCustoms()) {
+                $dashboardUrl = route('customs.dashboard');
+            } else {
+                $dashboardUrl = route('buyer.dashboard');
+            }
+        }
+    @endphp
 
     <!-- Main Navigation Header -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm" x-data="{ mobileMenuOpen: false }">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <header class="bg-white border-b border-slate-200/90 sticky top-0 z-40 shadow-xs lg:shadow-sm" x-data="{ mobileMenuOpen: false }">
+        
+        <!-- ==========================================
+             MOBILE APP TOP BAR + STICKY SEARCH (< 1024px)
+             ========================================== -->
+        <div class="lg:hidden bg-white">
+            <!-- Top Row: Drawer Toggle, Brand, Quick Actions -->
+            <div class="px-3.5 pt-2.5 pb-2 flex items-center justify-between gap-2">
+                <div class="flex items-center space-x-2.5 min-w-0">
+                    <button @click="mobileMenuOpen = true"
+                            type="button"
+                            class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 flex items-center justify-center transition flex-shrink-0"
+                            aria-label="Open App Menu">
+                        <i class="fa-solid fa-bars text-base"></i>
+                    </button>
+
+                    <a href="{{ route('home') }}" class="flex items-center space-x-2 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-700 to-blue-500 flex items-center justify-center text-white text-sm font-black shadow-sm shadow-brand-700/20 flex-shrink-0">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                        </div>
+                        <div class="leading-none">
+                            <span class="text-lg font-black tracking-tight text-slate-900 block">Mart</span>
+                            <span class="text-[9px] font-bold text-brand-700 uppercase tracking-wider block">B2B Sourcing</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="flex items-center space-x-1.5 flex-shrink-0">
+                    <button type="button"
+                            onclick="window.openRfqModal()"
+                            class="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-extrabold active:scale-95 transition">
+                        <i class="fa-solid fa-bolt text-amber-500 text-[10px]"></i>
+                        <span>Get Quote</span>
+                    </button>
+
+                    <a href="{{ route('cart.index') }}"
+                       class="relative w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center active:scale-95 transition"
+                       aria-label="Procurement Cart">
+                        <i class="fa-solid fa-cart-shopping text-sm"></i>
+                        @if($cartCount > 0)
+                            <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-rose-600 text-white font-bold text-[10px] rounded-full flex items-center justify-center shadow">
+                                {{ $cartCount }}
+                            </span>
+                        @endif
+                    </a>
+
+                    @auth
+                        <a href="{{ $dashboardUrl }}"
+                           class="w-9 h-9 rounded-full bg-brand-700 text-white font-black text-xs flex items-center justify-center shadow-sm active:scale-95 transition"
+                           title="My Dashboard">
+                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}"
+                           class="px-2.5 py-1.5 rounded-xl bg-brand-700 text-white text-[11px] font-bold shadow-xs active:scale-95 transition">
+                            Sign In
+                        </a>
+                    @endauth
+                </div>
+            </div>
+
+            <!-- Second Row: Always-Visible App Search Pill -->
+            <div class="px-3.5 pb-2.5">
+                <form action="{{ route('products.index') }}" method="GET"
+                      class="flex items-center bg-slate-100/90 border border-slate-200/80 rounded-2xl px-3 py-1.5 focus-within:bg-white focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100 transition">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2.5 flex-shrink-0"></i>
+                    <input type="text"
+                           name="q"
+                           value="{{ request('q') }}"
+                           placeholder="Search machinery, products, suppliers..."
+                           class="flex-1 bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none py-1 min-w-0">
+                    @if(request()->filled('q'))
+                        <a href="{{ route('products.index') }}" class="text-slate-400 hover:text-slate-600 px-1.5" aria-label="Clear search">
+                            <i class="fa-solid fa-circle-xmark text-xs"></i>
+                        </a>
+                    @endif
+                    <a href="{{ route('categories.index') }}"
+                       class="ml-1.5 pl-2 border-l border-slate-200 text-brand-700 text-xs font-bold flex items-center flex-shrink-0 py-1"
+                       title="Browse Categories">
+                        <i class="fa-solid fa-sliders"></i>
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             DESKTOP HEADER (1024px+ UNCHANGED)
+             ========================================== -->
+        <div class="hidden lg:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
                 
                 <!-- Logo & Brand -->
@@ -116,9 +237,6 @@
                 <div class="flex items-center space-x-2 sm:space-x-3">
                     
                     <!-- Cart Link -->
-                    @php
-                        $cartCount = Auth::check() ? Auth::user()->cartItems()->count() : count(session('cart', []));
-                    @endphp
                     <a href="{{ route('cart.index') }}" class="relative p-2.5 text-slate-600 hover:text-brand-700 rounded-xl hover:bg-slate-50 transition" title="Procurement Cart">
                         <i class="fa-solid fa-cart-shopping text-lg"></i>
                         @if($cartCount > 0)
@@ -150,14 +268,7 @@
                                 </div>
 
                                 <!-- Role Dashboard Link -->
-                                <a href="
-                                    @if(Auth::user()->isSuperAdmin() || Auth::user()->isAdmin()) {{ route('admin.dashboard') }}
-                                    @elseif(Auth::user()->isSupplier()) {{ route('supplier.dashboard') }}
-                                    @elseif(Auth::user()->isLogistics()) {{ route('logistics.dashboard') }}
-                                    @elseif(Auth::user()->isCustoms()) {{ route('customs.dashboard') }}
-                                    @else {{ route('buyer.dashboard') }}
-                                    @endif
-                                " class="flex items-center px-4 py-2.5 text-sm font-semibold text-brand-700 hover:bg-brand-50 transition">
+                                <a href="{{ $dashboardUrl }}" class="flex items-center px-4 py-2.5 text-sm font-semibold text-brand-700 hover:bg-brand-50 transition">
                                     <i class="fa-solid fa-gauge-high mr-2.5 text-brand-600"></i> My Dashboard
                                 </a>
 
@@ -169,9 +280,6 @@
                                     <a href="{{ route('buyer.orders') }}" class="flex items-center px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition">
                                         <i class="fa-solid fa-box mr-2.5 text-slate-400"></i> My Purchase Orders
                                     </a>
-                                    <!-- <a href="{{ route('buyer.rfqs') }}" class="flex items-center px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition">
-                                        <i class="fa-solid fa-file-invoice mr-2.5 text-slate-400"></i> My RFQs & Quotes
-                                    </a> -->
                                 @endif
 
                                 @if(Auth::user()->isSupplier())
@@ -202,11 +310,6 @@
                             </a>
                         </div>
                     @endauth
-
-                    <!-- Mobile Menu Toggle Button -->
-                    <button @click="mobileMenuOpen = !mobileMenuOpen" class="lg:hidden p-2 text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-50 transition" aria-label="Toggle Navigation">
-                        <i class="fa-solid" :class="mobileMenuOpen ? 'fa-xmark text-xl' : 'fa-bars text-lg'"></i>
-                    </button>
                 </div>
             </div>
 
@@ -224,7 +327,6 @@
                 <a href="{{ route('about') }}" class="hover:text-brand-700 transition">
                     About Us
                 </a>
-                
                 <a href="{{ route('shipping') }}" class="hover:text-brand-700 transition">
                     Shipping
                 </a>
@@ -237,99 +339,241 @@
             </nav>
         </div>
 
-        <!-- Mobile Menu Drawer (Responsive, Touch-Friendly) -->
-        <div x-show="mobileMenuOpen" 
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 -translate-y-2"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             x-transition:leave="transition ease-in duration-150"
-             x-transition:leave-start="opacity-100 translate-y-0"
-             x-transition:leave-end="opacity-0 -translate-y-2"
-             x-cloak 
-             class="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-4 max-h-[85vh] overflow-y-auto shadow-xl">
-            
-            <!-- Mobile Search Bar -->
-            <form action="{{ route('products.index') }}" method="GET" class="flex rounded-xl border border-slate-200 overflow-hidden shadow-xs">
-                <input type="text" name="q" placeholder="Search products, suppliers, HS code..." class="flex-1 px-3.5 py-2.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none">
-                <button type="submit" class="bg-brand-700 text-white px-4 text-xs font-bold flex items-center justify-center">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </button>
-            </form>
+        <!-- ==========================================
+             MOBILE APP SLIDE-OVER DRAWER (< 1024px)
+             ========================================== -->
+        <div x-show="mobileMenuOpen"
+             x-transition:enter="transition-opacity ease-out duration-200"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition-opacity ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             @click="mobileMenuOpen = false"
+             x-cloak
+             class="lg:hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50"></div>
 
-            <!-- Quick Navigation Tiles -->
-            <div class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-700">
-                <a href="{{ route('categories.index') }}" class="p-2.5 bg-slate-50 hover:bg-brand-50 hover:text-brand-700 rounded-xl flex items-center space-x-2 transition border border-slate-100">
-                    <i class="fa-solid fa-folder-tree text-brand-600 w-4"></i>
-                    <span>Categories</span>
-                </a>
-                <a href="{{ route('products.index') }}" class="p-2.5 bg-slate-50 hover:bg-brand-50 hover:text-brand-700 rounded-xl flex items-center space-x-2 transition border border-slate-100">
-                    <i class="fa-solid fa-boxes-stacked text-brand-600 w-4"></i>
-                    <span>Products</span>
-                </a>
-                <a href="{{ route('suppliers.index') }}" class="p-2.5 bg-slate-50 hover:bg-brand-50 hover:text-brand-700 rounded-xl flex items-center space-x-2 transition border border-slate-100">
-                    <i class="fa-solid fa-industry text-brand-600 w-4"></i>
-                    <span>Suppliers</span>
-                </a>
-                
-                <a href="{{ route('shipping') }}" class="p-2.5 bg-slate-50 hover:bg-brand-50 hover:text-brand-700 rounded-xl flex items-center space-x-2 transition border border-slate-100">
-                    <i class="fa-solid fa-ship text-brand-600 w-4"></i>
-                    <span>Shipping</span>
-                </a>
-                <a href="{{ route('customs') }}" class="p-2.5 bg-slate-50 hover:bg-brand-50 hover:text-brand-700 rounded-xl flex items-center space-x-2 transition border border-slate-100">
-                    <i class="fa-solid fa-stamp text-brand-600 w-4"></i>
-                    <span>Customs</span>
-                </a>
-                <a href="{{ route('calculator.index') }}" class="p-2.5 bg-slate-50 hover:bg-brand-50 hover:text-brand-700 rounded-xl flex items-center space-x-2 transition border border-slate-100 col-span-2">
-                    <i class="fa-solid fa-calculator text-brand-600 w-4"></i>
-                    <span>Duty & Landed Cost Calculator</span>
-                </a>
+        <aside x-show="mobileMenuOpen"
+               x-transition:enter="transition transform ease-out duration-250"
+               x-transition:enter-start="-translate-x-full"
+               x-transition:enter-end="translate-x-0"
+               x-transition:leave="transition transform ease-in duration-200"
+               x-transition:leave-start="translate-x-0"
+               x-transition:leave-end="-translate-x-full"
+               x-cloak
+               class="lg:hidden fixed inset-y-0 left-0 z-50 w-[84vw] max-w-xs bg-white shadow-2xl flex flex-col">
+
+            <!-- Drawer Header Card -->
+            <div class="bg-gradient-to-br from-[#172574] via-brand-800 to-brand-700 text-white p-4 pt-5">
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex items-center space-x-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-xs border border-white/20 flex items-center justify-center text-white text-lg font-black">
+                            @auth
+                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                            @else
+                                <i class="fa-solid fa-bag-shopping"></i>
+                            @endauth
+                        </div>
+                        <div class="min-w-0">
+                            @auth
+                                <p class="text-sm font-black truncate max-w-[160px]">{{ Auth::user()->name }}</p>
+                                <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-blue-100">
+                                    {{ str_replace('_', ' ', Auth::user()->role) }}
+                                </span>
+                            @else
+                                <p class="text-sm font-black">Welcome to Mart</p>
+                                <p class="text-[11px] text-blue-200">UK's Online B2B Marketplace</p>
+                            @endauth
+                        </div>
+                    </div>
+                    <button @click="mobileMenuOpen = false" type="button" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white" aria-label="Close Menu">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                @guest
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <a href="{{ route('login') }}" class="py-2 rounded-xl bg-white text-brand-900 font-extrabold text-xs text-center shadow-sm">
+                            Sign In
+                        </a>
+                        <a href="{{ route('register') }}" class="py-2 rounded-xl bg-amber-500 text-white font-extrabold text-xs text-center shadow-sm">
+                            Join Free
+                        </a>
+                    </div>
+                @else
+                    <a href="{{ $dashboardUrl }}" class="mt-1 flex items-center justify-between px-3 py-2 rounded-xl bg-white/15 hover:bg-white/20 text-xs font-bold transition">
+                        <span><i class="fa-solid fa-gauge-high mr-2"></i> Open My Dashboard</span>
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </a>
+                @endguest
             </div>
 
-            <!-- Browse Categories CTA -->
-            <a href="{{ route('categories.index') }}" 
-               class="block text-center py-3 bg-gradient-to-r from-brand-700 to-blue-700 hover:from-brand-800 hover:to-blue-800 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md transition">
-                <i class="fa-solid fa-boxes-stacked mr-1.5 text-xs"></i>
-                <span>Browse All Products & Categories</span>
-            </a>
+            <!-- Drawer Body Links -->
+            <div class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+                <div>
+                    <p class="px-2.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">Marketplace</p>
+                    <div class="space-y-1">
+                        <a href="{{ route('home') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold {{ request()->routeIs('home') ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                            <i class="fa-solid fa-house w-4 text-center text-brand-600"></i>
+                            <span>Home Feed</span>
+                        </a>
+                        <a href="{{ route('categories.index') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold {{ request()->routeIs('categories.*') ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                            <i class="fa-solid fa-border-all w-4 text-center text-brand-600"></i>
+                            <span>All Categories</span>
+                        </a>
+                        <a href="{{ route('products.index') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold {{ request()->routeIs('products.*') ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                            <i class="fa-solid fa-boxes-stacked w-4 text-center text-brand-600"></i>
+                            <span>Wholesale Products</span>
+                        </a>
+                        <a href="{{ route('suppliers.index') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold {{ request()->routeIs('suppliers.*') ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                            <i class="fa-solid fa-industry w-4 text-center text-brand-600"></i>
+                            <span>Verified Suppliers</span>
+                        </a>
+                        <button type="button" @click="mobileMenuOpen = false; window.openRfqModal()" class="w-full text-left flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-extrabold text-amber-700 bg-amber-50/70 border border-amber-200/70">
+                            <i class="fa-solid fa-bolt w-4 text-center text-amber-500"></i>
+                            <span>Post Requirement (Free RFQ)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="px-2.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">Trade & Logistics Tools</p>
+                    <div class="space-y-1">
+                        <a href="{{ route('calculator.index') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold {{ request()->routeIs('calculator.*') ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                            <i class="fa-solid fa-calculator w-4 text-center text-slate-500"></i>
+                            <span>UK Landed Cost Calculator</span>
+                        </a>
+                        <a href="{{ route('shipping') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold {{ request()->routeIs('shipping') ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                            <i class="fa-solid fa-ship w-4 text-center text-slate-500"></i>
+                            <span>Shipping & Freight</span>
+                        </a>
+                        <a href="{{ route('customs') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold {{ request()->routeIs('customs') ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                            <i class="fa-solid fa-stamp w-4 text-center text-slate-500"></i>
+                            <span>Customs Clearance</span>
+                        </a>
+                        <a href="{{ route('about') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold {{ request()->routeIs('about') ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                            <i class="fa-solid fa-circle-info w-4 text-center text-slate-500"></i>
+                            <span>About Mart</span>
+                        </a>
+                        <a href="{{ route('contact') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold {{ request()->routeIs('contact') ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                            <i class="fa-solid fa-headset w-4 text-center text-slate-500"></i>
+                            <span>Support & Contact</span>
+                        </a>
+                    </div>
+                </div>
+
+                @auth
+                    <div>
+                        <p class="px-2.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">My Account</p>
+                        <div class="space-y-1">
+                            <a href="{{ route('messages.index') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50">
+                                <i class="fa-solid fa-comments w-4 text-center text-slate-500"></i>
+                                <span>Messages & Enquiries</span>
+                            </a>
+                            @if(Auth::user()->isBuyer())
+                                <a href="{{ route('buyer.orders') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50">
+                                    <i class="fa-solid fa-box w-4 text-center text-slate-500"></i>
+                                    <span>My Purchase Orders</span>
+                                </a>
+                            @endif
+                            @if(Auth::user()->isSupplier())
+                                <a href="{{ route('supplier.products') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50">
+                                    <i class="fa-solid fa-boxes-stacked w-4 text-center text-slate-500"></i>
+                                    <span>Manage Products</span>
+                                </a>
+                                <a href="{{ route('supplier.orders') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50">
+                                    <i class="fa-solid fa-truck-ramp-box w-4 text-center text-slate-500"></i>
+                                    <span>Production Orders</span>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                @endauth
+            </div>
 
             @auth
-                <!-- Mobile Auth Quick Links -->
-                <div class="pt-3 border-t border-slate-100 space-y-1">
-                    <div class="px-2 py-1 text-[11px] font-bold text-slate-400 uppercase">My Account ({{ Auth::user()->role }})</div>
-                    <a href="
-                        @if(Auth::user()->isSuperAdmin() || Auth::user()->isAdmin()) {{ route('admin.dashboard') }}
-                        @elseif(Auth::user()->isSupplier()) {{ route('supplier.dashboard') }}
-                        @elseif(Auth::user()->isLogistics()) {{ route('logistics.dashboard') }}
-                        @elseif(Auth::user()->isCustoms()) {{ route('customs.dashboard') }}
-                        @else {{ route('buyer.dashboard') }}
-                        @endif
-                    " class="flex items-center px-3 py-2 text-xs font-bold text-brand-700 hover:bg-brand-50 rounded-xl">
-                        <i class="fa-solid fa-gauge-high mr-2.5 text-brand-600"></i> Go to Dashboard
-                    </a>
-                    <a href="{{ route('messages.index') }}" class="flex items-center px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-xl">
-                        <i class="fa-solid fa-comments mr-2.5 text-slate-400"></i> Messages & Enquiries
-                    </a>
-                    <form action="{{ route('logout') }}" method="POST" class="pt-1">
+                <div class="p-3 border-t border-slate-100 bg-slate-50">
+                    <form action="{{ route('logout') }}" method="POST">
                         @csrf
-                        <button type="submit" class="w-full text-left flex items-center px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl">
-                            <i class="fa-solid fa-right-from-bracket mr-2.5"></i> Sign Out
+                        <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center space-x-2 transition">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Sign Out</span>
                         </button>
                     </form>
                 </div>
             @endauth
-        </div>
+        </aside>
     </header>
 
-    <!-- Global Floating Toaster (Top Right) -->
+    <!-- Global Floating Toaster -->
     @include('partials.toaster')
 
     <!-- Main Page Content -->
-    <main class="flex-grow">
+    <main class="flex-grow pb-20 lg:pb-0">
         @yield('content')
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-16 pt-14 pb-8 text-sm">
+    <!-- Mobile Compact App Footer (< 1024px) -->
+    <footer class="lg:hidden bg-slate-900 text-slate-300 border-t border-slate-800 mt-6 pt-6 pb-24 px-4 text-xs" x-data="{ openTab: null }">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white font-black text-base shadow">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                </div>
+                <div>
+                    <span class="text-lg font-black text-white tracking-tight block leading-none">Mart</span>
+                    <span class="text-[10px] font-semibold text-emerald-400 uppercase">B2B Marketplace</span>
+                </div>
+            </div>
+            <button type="button" onclick="window.openRfqModal()" class="px-3 py-1.5 rounded-full bg-amber-500 text-white font-extrabold text-[11px]">
+                Post RFQ
+            </button>
+        </div>
+
+        <div class="divide-y divide-slate-800">
+            <div>
+                <button type="button" @click="openTab = openTab === 'sourcing' ? null : 'sourcing'" class="w-full py-3 flex items-center justify-between font-bold text-white text-xs">
+                    <span>International Sourcing</span>
+                    <i class="fa-solid text-[10px] text-slate-400 transition-transform" :class="openTab === 'sourcing' ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+                <ul x-show="openTab === 'sourcing'" x-cloak class="pb-3 space-y-2 text-slate-400">
+                    <li><a href="{{ route('products.index', ['country' => 'India']) }}">🇮🇳 India Heavy Forgings & Castings</a></li>
+                    <li><a href="{{ route('products.index', ['country' => 'China']) }}">🇨🇳 China CNC & Robotics</a></li>
+                    <li><a href="{{ route('products.index', ['country' => 'Germany']) }}">🇩🇪 German High-Precision Hydraulics</a></li>
+                    <li><a href="{{ route('suppliers.index') }}">Verified Supplier Directory</a></li>
+                </ul>
+            </div>
+            <div>
+                <button type="button" @click="openTab = openTab === 'logistics' ? null : 'logistics'" class="w-full py-3 flex items-center justify-between font-bold text-white text-xs">
+                    <span>Logistics & Customs</span>
+                    <i class="fa-solid text-[10px] text-slate-400 transition-transform" :class="openTab === 'logistics' ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+                <ul x-show="openTab === 'logistics'" x-cloak class="pb-3 space-y-2 text-slate-400">
+                    <li><a href="{{ route('calculator.index') }}">UK Landed Cost Calculator</a></li>
+                    <li><a href="{{ route('shipping') }}">LCL & FCL Ocean Freight</a></li>
+                    <li><a href="{{ route('customs') }}">Customs Clearance & HMRC CDS</a></li>
+                </ul>
+            </div>
+            <div>
+                <button type="button" @click="openTab = openTab === 'hubs' ? null : 'hubs'" class="w-full py-3 flex items-center justify-between font-bold text-white text-xs">
+                    <span>Global Hubs & Support</span>
+                    <i class="fa-solid text-[10px] text-slate-400 transition-transform" :class="openTab === 'hubs' ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+                <ul x-show="openTab === 'hubs'" x-cloak class="pb-3 space-y-1.5 text-slate-400">
+                    <li>London, UK — 25 Bank St, Canary Wharf E14 5JP</li>
+                    <li>Pune, India — MIDC Industrial Complex, Bhosari</li>
+                    <li>support@international.nexteck.uk</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-800 text-center text-[11px] text-slate-500">
+            &copy; {{ date('Y') }} Mart. All rights reserved. • Trade Assurance
+        </div>
+    </footer>
+
+    <!-- Desktop Footer (1024px+ UNCHANGED) -->
+    <footer class="hidden lg:block bg-slate-900 text-slate-300 border-t border-slate-800 mt-16 pt-14 pb-8 text-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
                 
@@ -414,6 +658,65 @@
             </div>
         </div>
     </footer>
+
+    <!-- ==========================================
+         MOBILE APP BOTTOM NAVIGATION BAR (< 1024px)
+         ========================================== -->
+    @hasSection('mobile_bottom_bar')
+        @yield('mobile_bottom_bar')
+    @else
+        <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-6px_24px_rgba(15,23,42,0.08)] pb-safe" aria-label="Mobile Bottom Navigation">
+            <div class="grid grid-cols-5 items-center h-16 px-1">
+                <!-- 1. Home -->
+                <a href="{{ route('home') }}"
+                   class="flex flex-col items-center justify-center space-y-0.5 py-1 active:scale-95 transition {{ request()->routeIs('home') ? 'text-brand-700' : 'text-slate-500 hover:text-slate-800' }}">
+                    <i class="fa-solid fa-house text-base"></i>
+                    <span class="text-[10px] font-bold tracking-tight">Home</span>
+                    @if(request()->routeIs('home'))
+                        <span class="w-4 h-0.5 rounded-full bg-brand-700"></span>
+                    @endif
+                </a>
+
+                <!-- 2. Categories -->
+                <a href="{{ route('categories.index') }}"
+                   class="flex flex-col items-center justify-center space-y-0.5 py-1 active:scale-95 transition {{ request()->routeIs('categories.*') ? 'text-brand-700' : 'text-slate-500 hover:text-slate-800' }}">
+                    <i class="fa-solid fa-border-all text-base"></i>
+                    <span class="text-[10px] font-bold tracking-tight">Categories</span>
+                    @if(request()->routeIs('categories.*'))
+                        <span class="w-4 h-0.5 rounded-full bg-brand-700"></span>
+                    @endif
+                </a>
+
+                <!-- 3. Post RFQ (Center Action Button) -->
+                <div class="flex flex-col items-center justify-center -mt-4">
+                    <button type="button"
+                            onclick="window.openRfqModal()"
+                            class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/35 border-2 border-white flex items-center justify-center active:scale-90 transition cursor-pointer"
+                            aria-label="Post Requirement">
+                        <i class="fa-solid fa-plus text-lg"></i>
+                    </button>
+                    <span class="text-[10px] font-extrabold text-amber-700 mt-0.5 tracking-tight">Post RFQ</span>
+                </div>
+
+                <!-- 4. Products / Explore -->
+                <a href="{{ route('products.index') }}"
+                   class="flex flex-col items-center justify-center space-y-0.5 py-1 active:scale-95 transition {{ request()->routeIs('products.*') ? 'text-brand-700' : 'text-slate-500 hover:text-slate-800' }}">
+                    <i class="fa-solid fa-boxes-stacked text-base"></i>
+                    <span class="text-[10px] font-bold tracking-tight">Products</span>
+                    @if(request()->routeIs('products.*'))
+                        <span class="w-4 h-0.5 rounded-full bg-brand-700"></span>
+                    @endif
+                </a>
+
+                <!-- 5. Account / Dashboard -->
+                <a href="{{ $dashboardUrl }}"
+                   class="flex flex-col items-center justify-center space-y-0.5 py-1 active:scale-95 transition {{ request()->routeIs('login', 'register', 'buyer.*', 'supplier.*', 'admin.*') ? 'text-brand-700' : 'text-slate-500 hover:text-slate-800' }}">
+                    <i class="fa-solid {{ Auth::check() ? 'fa-user-check' : 'fa-circle-user' }} text-base"></i>
+                    <span class="text-[10px] font-bold tracking-tight">{{ Auth::check() ? 'Account' : 'Sign In' }}</span>
+                </a>
+            </div>
+        </nav>
+    @endif
 
     <!-- Global RFQ (Post Requirement) Modal Component -->
     <x-rfq-modal />

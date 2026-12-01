@@ -2,8 +2,10 @@
 <html lang="en" class="h-full bg-slate-50">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0369a1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="manifest" href="/manifest.json">
     <title>@yield('title', 'Buyer Portal — Mart')</title>
 
     <!-- Tailwind CSS (CDN) -->
@@ -234,11 +236,39 @@
         @include('partials.toaster')
 
         <!-- MAIN SCROLLABLE CONTENT -->
-        <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main class="flex-1 overflow-y-auto p-3.5 sm:p-6 lg:p-8 pb-24 lg:pb-8">
             @yield('content')
         </main>
 
     </div>
+
+    <!-- Mobile App Bottom Nav for Buyer Portal (< 1024px) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_24px_rgba(15,23,42,0.08)]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+        <div class="grid grid-cols-5 items-center h-16 px-1">
+            <a href="{{ route('buyer.dashboard') }}" class="flex flex-col items-center justify-center space-y-0.5 py-1 {{ request()->routeIs('buyer.dashboard') ? 'text-sky-700' : 'text-slate-500' }}">
+                <i class="fa-solid fa-chart-pie text-base"></i>
+                <span class="text-[10px] font-bold">Home</span>
+            </a>
+            <a href="{{ route('buyer.rfqs') }}" class="flex flex-col items-center justify-center space-y-0.5 py-1 {{ request()->routeIs('buyer.rfqs*') ? 'text-sky-700' : 'text-slate-500' }}">
+                <i class="fa-solid fa-file-invoice-dollar text-base"></i>
+                <span class="text-[10px] font-bold">RFQs</span>
+            </a>
+            <div class="flex flex-col items-center justify-center -mt-4">
+                <a href="{{ route('rfqs.create') }}" class="w-12 h-12 rounded-2xl bg-sky-600 text-white shadow-lg shadow-sky-600/30 border-2 border-white flex items-center justify-center active:scale-90 transition">
+                    <i class="fa-solid fa-plus text-lg"></i>
+                </a>
+                <span class="text-[10px] font-extrabold text-sky-700 mt-0.5">Post RFQ</span>
+            </div>
+            <a href="{{ route('buyer.orders') }}" class="flex flex-col items-center justify-center space-y-0.5 py-1 {{ request()->routeIs('buyer.orders*') ? 'text-sky-700' : 'text-slate-500' }}">
+                <i class="fa-solid fa-receipt text-base"></i>
+                <span class="text-[10px] font-bold">Orders</span>
+            </a>
+            <a href="{{ route('messages.index') }}" class="flex flex-col items-center justify-center space-y-0.5 py-1 {{ request()->routeIs('messages.*') ? 'text-sky-700' : 'text-slate-500' }}">
+                <i class="fa-solid fa-comments text-base"></i>
+                <span class="text-[10px] font-bold">Messages</span>
+            </a>
+        </div>
+    </nav>
 
     @stack('scripts')
 </body>

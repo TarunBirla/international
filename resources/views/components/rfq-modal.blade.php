@@ -1,7 +1,7 @@
 <!-- Reusable IndiaMART-Style RFQ (Post Requirement) Modal Component -->
 <!-- Fully Responsive across All Laptop Screens & All Mobile Devices -->
 <div id="rfqModal" 
-     class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 md:p-6 opacity-0 pointer-events-none transition-all duration-300 ease-out" 
+     class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 opacity-0 pointer-events-none transition-all duration-300 ease-out" 
      role="dialog" 
      aria-modal="true" 
      aria-labelledby="rfqModalTitle">
@@ -9,12 +9,17 @@
     <!-- Backdrop Click Area -->
     <div class="fixed inset-0 -z-10" onclick="window.closeRfqModal()" aria-hidden="true"></div>
 
-    <!-- Modal Card (Width expanded to max-w-4xl for laptop screens, max-h-[92vh] with internal scrolling) -->
+    <!-- Modal Card (Bottom Sheet on Mobile, Centered Card on Desktop) -->
     <div id="rfqModalCard"
-         class="relative w-full max-w-lg md:max-w-3xl lg:max-w-4xl xl:max-w-4xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden transform scale-95 transition-all duration-300 ease-out my-auto flex flex-col max-h-[92vh] sm:max-h-[90vh]">
+         class="relative w-full max-w-lg md:max-w-3xl lg:max-w-4xl xl:max-w-4xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden transform scale-95 transition-all duration-300 ease-out sm:my-auto flex flex-col max-h-[90vh]">
         
         <!-- Top Gradient Accent Bar -->
-        <div class="h-2 w-full bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-600 flex-shrink-0"></div>
+        <div class="h-1.5 sm:h-2 w-full bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-600 flex-shrink-0"></div>
+
+        <!-- Mobile Bottom-Sheet Drag Handle -->
+        <div class="sm:hidden flex justify-center pt-2 pb-0.5 bg-white flex-shrink-0">
+            <span class="w-10 h-1 rounded-full bg-slate-300"></span>
+        </div>
 
         <!-- Sticky Modal Header (Never scrolls away on laptops or phones) -->
         <div class="px-4 sm:px-7 py-3.5 sm:py-4.5 bg-white border-b border-slate-100 flex items-center justify-between flex-shrink-0 z-10">

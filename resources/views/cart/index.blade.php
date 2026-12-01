@@ -6,20 +6,20 @@
 
 @section('content')
 @if(!auth()->check())
-<div class="bg-white border-b border-slate-100 py-8 mb-6">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center space-x-2 text-xs text-slate-500 mb-2">
+<div class="bg-white border-b border-slate-100 py-4 lg:py-8 mb-3 lg:mb-6">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1.5 lg:mb-2">
             <a href="{{ route('home') }}" class="hover:text-brand-700">Home</a>
             <span>/</span>
             <span class="text-slate-900 font-semibold">Procurement Cart</span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Your Procurement Cart</h1>
-        <p class="text-slate-600 text-xs sm:text-sm mt-1">Multi-supplier orders are automatically consolidated and split into supplier-specific purchase orders.</p>
+        <h1 class="text-lg lg:text-3xl font-black text-slate-900 tracking-tight">Your Procurement Cart</h1>
+        <p class="text-slate-600 text-xs sm:text-sm mt-0.5 lg:mt-1">Multi-supplier orders are automatically consolidated and split into supplier-specific purchase orders.</p>
     </div>
 </div>
 @endif
 
-<div class="{{ auth()->check() ? 'space-y-6' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10' }}">
+<div class="{{ auth()->check() ? 'space-y-6' : 'max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 lg:py-10' }}">
     @if($cartItems->isEmpty())
         <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-lg mx-auto shadow-sm">
             <div class="w-16 h-16 bg-blue-50 text-brand-700 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4">
@@ -36,7 +36,7 @@
             
             <!-- Cart Items (8 Cols) -->
             <div class="lg:col-span-8 space-y-4">
-                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm divide-y divide-slate-100">
+                <div class="bg-white rounded-2xl lg:rounded-3xl border border-slate-200 p-4 lg:p-6 shadow-sm divide-y divide-slate-100">
                     @foreach($cartItems as $item)
                         @php
                             $effectivePrice = $item->product->getEffectivePriceForQuantity($item->quantity);
@@ -144,4 +144,21 @@
         </div>
     @endif
 </div>
+
+@if(!auth()->check() && !$cartItems->isEmpty())
+    @section('mobile_bottom_bar')
+    <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_24px_rgba(15,23,42,0.1)] px-3.5 py-2.5 pb-safe">
+        <div class="flex items-center justify-between gap-3">
+            <div>
+                <span class="text-[10px] font-bold text-slate-500 uppercase block leading-none">Est. Total Landed</span>
+                <span class="text-lg font-black text-brand-700 leading-tight">£{{ number_format($estimatedTotal, 2) }}</span>
+            </div>
+            <a href="{{ route('checkout') }}" class="px-5 py-3 bg-brand-700 hover:bg-brand-800 text-white font-black rounded-xl text-xs shadow-md active:scale-95 transition flex items-center space-x-1.5">
+                <i class="fa-solid fa-lock"></i>
+                <span>Secure Checkout</span>
+            </a>
+        </div>
+    </div>
+    @endsection
+@endif
 @endsection

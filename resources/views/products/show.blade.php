@@ -3,44 +3,44 @@
 @section('title', $product->name . ' — Mart')
 
 @section('content')
-<div class="bg-slate-50 border-b border-slate-200 py-4">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center space-x-2 text-xs text-slate-500">
-            <a href="{{ route('home') }}" class="hover:text-brand-700">Home</a>
+<div class="bg-slate-50 border-b border-slate-200 py-2.5 lg:py-4">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div class="flex items-center space-x-2 text-xs text-slate-500 overflow-x-auto no-scrollbar whitespace-nowrap">
+            <a href="{{ route('home') }}" class="hover:text-brand-700 flex-shrink-0">Home</a>
             <span>/</span>
-            <a href="{{ route('products.index') }}" class="hover:text-brand-700">Products</a>
+            <a href="{{ route('products.index') }}" class="hover:text-brand-700 flex-shrink-0">Products</a>
             <span>/</span>
-            <a href="{{ route('categories.show', $product->category->slug) }}" class="hover:text-brand-700">{{ $product->category->name }}</a>
+            <a href="{{ route('categories.show', $product->category->slug) }}" class="hover:text-brand-700 flex-shrink-0">{{ $product->category->name }}</a>
             <span>/</span>
             <span class="text-slate-900 font-semibold truncate">{{ $product->name }}</span>
         </div>
     </div>
 </div>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+<div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 lg:py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10">
         
         <!-- Left 7 Cols: Image, Specs & Overview -->
-        <div class="lg:col-span-7 space-y-8">
+        <div class="lg:col-span-7 space-y-5 lg:space-y-8">
             <!-- Main Product Image & Badges -->
-            <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm overflow-hidden">
-                <div class="relative h-96 rounded-2xl bg-slate-100 overflow-hidden mb-4">
+            <div class="bg-white rounded-2xl lg:rounded-3xl border border-slate-200 p-2.5 lg:p-4 shadow-sm overflow-hidden">
+                <div class="relative h-64 sm:h-96 rounded-xl lg:rounded-2xl bg-slate-100 overflow-hidden mb-3 lg:mb-4">
                     <img src="{{ $product->main_image }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
                     
-                    <div class="absolute top-4 left-4 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-bold text-slate-800 shadow flex items-center space-x-1.5">
+                    <div class="absolute top-3 left-3 lg:top-4 lg:left-4 bg-white/95 backdrop-blur-sm px-2.5 py-1 lg:px-3 lg:py-1.5 rounded-full text-[11px] lg:text-xs font-bold text-slate-800 shadow flex items-center space-x-1.5">
                         <span>{{ $product->country_flag }}</span>
                         <span>Origin: {{ $product->origin_country }}</span>
                     </div>
 
                     @if($product->company && $product->company->is_verified)
-                        <div class="absolute top-4 right-4 bg-emerald-600 text-white px-3 py-1 rounded-full text-xs font-bold uppercase shadow flex items-center space-x-1">
+                        <div class="absolute top-3 right-3 lg:top-4 lg:right-4 bg-emerald-600 text-white px-2.5 py-1 rounded-full text-[10px] lg:text-xs font-bold uppercase shadow flex items-center space-x-1">
                             <i class="fa-solid fa-circle-check"></i>
-                            <span>Verified Manufacturer</span>
+                            <span>Verified</span>
                         </div>
                     @endif
                 </div>
 
-                <div class="flex items-center justify-between text-xs text-slate-500 px-2">
+                <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2 text-[11px] lg:text-xs text-slate-500 px-1 lg:px-2">
                     <span>HS Code: <strong class="font-mono text-slate-900">{{ $product->hs_code }}</strong></span>
                     <span>SKU: <strong class="font-mono text-slate-900">{{ $product->sku ?? 'N/A' }}</strong></span>
                     <span>Lead Time: <strong class="text-slate-900">{{ $product->lead_time_days }} Days</strong></span>
@@ -109,12 +109,12 @@
             </div>
 
             <!-- Landed Cost Quick Tool Link -->
-            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5 flex items-center justify-between">
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 lg:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h4 class="font-bold text-sm text-blue-950">Curious about UK Landed Cost?</h4>
                     <p class="text-xs text-blue-800 mt-0.5">Calculate UK Import Duty ({{ $product->hs_code }}) + 20% VAT + Freight to your warehouse.</p>
                 </div>
-                <a href="{{ route('calculator.index') }}?product_value={{ $product->base_price }}&hs_code={{ $product->hs_code }}&origin_country={{ $product->origin_country }}&weight_kg={{ $product->weight_kg }}" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs rounded-xl shadow transition flex-shrink-0">
+                <a href="{{ route('calculator.index') }}?product_value={{ $product->base_price }}&hs_code={{ $product->hs_code }}&origin_country={{ $product->origin_country }}&weight_kg={{ $product->weight_kg }}" class="w-full sm:w-auto text-center px-4 py-2.5 sm:py-2 bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs rounded-xl shadow transition flex-shrink-0">
                     Calculate Landed Cost
                 </a>
             </div>
@@ -281,22 +281,22 @@
 
     <!-- Similar Products Section -->
     @if($similarProducts->isNotEmpty())
-        <div class="mt-16 pt-10 border-t border-slate-200">
-            <h3 class="text-xl font-black text-slate-900 mb-6">Similar Products You May Like</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="mt-10 lg:mt-16 pt-8 lg:pt-10 border-t border-slate-200">
+            <h3 class="text-base lg:text-xl font-black text-slate-900 mb-4 lg:mb-6">Similar Products You May Like</h3>
+            <div class="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory no-scrollbar mobile-scroll-rail -mx-3.5 px-3.5 sm:mx-0 sm:px-0 gap-3 sm:gap-6">
                 @foreach($similarProducts as $sim)
-                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div class="w-[175px] sm:w-auto flex-shrink-0 snap-start bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
                         <div>
-                            <div class="h-36 rounded-xl bg-slate-100 overflow-hidden mb-3">
+                            <div class="h-32 sm:h-36 rounded-xl bg-slate-100 overflow-hidden mb-2.5 sm:mb-3">
                                 <img src="{{ $sim->main_image }}" alt="{{ $sim->name }}" class="w-full h-full object-cover">
                             </div>
                             <h4 class="font-bold text-slate-900 text-xs line-clamp-2 mb-1 hover:text-brand-700 transition">
                                 <a href="{{ route('products.show', $sim->slug) }}">{{ $sim->name }}</a>
                             </h4>
-                            <span class="text-xs text-slate-500 block mb-2">{{ $sim->company->company_name ?? 'Exporter' }}</span>
+                            <span class="text-[11px] sm:text-xs text-slate-500 block mb-2 truncate">{{ $sim->company->company_name ?? 'Exporter' }}</span>
                         </div>
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                            <span class="font-black text-sm text-slate-900">£{{ number_format($sim->base_price, 2) }}</span>
+                            <span class="font-black text-xs sm:text-sm text-slate-900">£{{ number_format($sim->base_price, 2) }}</span>
                             <a href="{{ route('products.show', $sim->slug) }}" class="text-xs text-brand-700 font-bold hover:underline">View &rarr;</a>
                         </div>
                     </div>
@@ -304,5 +304,43 @@
             </div>
         </div>
     @endif
+</div>
+@endsection
+
+@section('mobile_bottom_bar')
+<div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_24px_rgba(15,23,42,0.1)] px-3.5 py-2.5 pb-safe">
+    <div class="flex items-center justify-between gap-2.5">
+        <div class="min-w-0">
+            @if($product->price_on_request)
+                <span class="text-xs font-black text-amber-600 block leading-tight">Price on Request</span>
+            @else
+                <span class="text-base font-black text-slate-900 block leading-tight">£{{ number_format($product->base_price, 2) }}</span>
+            @endif
+            <span class="text-[10px] font-semibold text-slate-500 block">MOQ: {{ $product->moq }} {{ $product->unit }}</span>
+        </div>
+
+        <div class="flex items-center space-x-2 flex-shrink-0">
+            <button type="button"
+                    onclick="window.openRfqModal('{{ addslashes($product->name) }}')"
+                    class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs shadow-sm active:scale-95 transition">
+                Get Best Price
+            </button>
+            @if($product->direct_purchase_enabled && !$product->price_on_request)
+                <form action="{{ route('cart.add') }}" method="POST">
+                    @csrf
+                    <input type="hidden" name="product_id" value="{{ $product->id }}">
+                    <input type="hidden" name="quantity" value="{{ $product->moq }}">
+                    <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-xs shadow-sm active:scale-95 transition flex items-center space-x-1">
+                        <i class="fa-solid fa-cart-plus text-[11px]"></i>
+                        <span>Buy</span>
+                    </button>
+                </form>
+            @else
+                <a href="#enquiry" class="px-3.5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-xs shadow-sm active:scale-95 transition">
+                    Enquire
+                </a>
+            @endif
+        </div>
+    </div>
 </div>
 @endsection

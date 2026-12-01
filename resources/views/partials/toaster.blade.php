@@ -1,6 +1,6 @@
-<!-- Global Floating Toaster (Top Right) -->
+<!-- Global Floating Toaster (Top Right on Desktop, Top Banner on Mobile) -->
 <div x-data="toastManager()" 
-     class="fixed top-5 right-5 z-[9999] w-full max-w-sm space-y-3 pointer-events-none"
+     class="fixed top-3 left-3 right-3 sm:left-auto sm:top-5 sm:right-5 z-[9999] sm:w-full max-w-sm mx-auto sm:mx-0 space-y-2.5 sm:space-y-3 pointer-events-none"
      x-cloak>
     <template x-for="toast in toasts" :key="toast.id">
         <div x-show="toast.visible"
