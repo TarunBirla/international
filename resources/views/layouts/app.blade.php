@@ -129,12 +129,7 @@
                 </div>
 
                 <div class="flex items-center space-x-1.5 flex-shrink-0">
-                    <button type="button"
-                            onclick="window.openRfqModal()"
-                            class="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-extrabold active:scale-95 transition">
-                        <i class="fa-solid fa-bolt text-amber-500 text-[10px]"></i>
-                        <span>Get Quote</span>
-                    </button>
+                    
 
                     <a href="{{ route('cart.index') }}"
                        class="relative w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center active:scale-95 transition"
@@ -526,7 +521,8 @@
                 </div>
             </div>
             <button type="button" onclick="window.openRfqModal()" class="px-3 py-1.5 rounded-full bg-amber-500 text-white font-extrabold text-[11px]">
-                Post RFQ
+                
+ Requirement
             </button>
         </div>
 
@@ -695,7 +691,7 @@
                             aria-label="Post Requirement">
                         <i class="fa-solid fa-plus text-lg"></i>
                     </button>
-                    <span class="text-[10px] font-extrabold text-amber-700 mt-0.5 tracking-tight">Post RFQ</span>
+                    <span class="text-[10px] font-extrabold text-amber-700 mt-0.5 tracking-tight">Requirement</span>
                 </div>
 
                 <!-- 4. Products / Explore -->

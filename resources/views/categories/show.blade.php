@@ -57,7 +57,7 @@
             <h3 class="text-lg font-bold text-slate-800">No products currently listed in this category</h3>
             <p class="text-slate-500 text-xs mt-1">Post an RFQ to invite manufacturers worldwide to quote for items in this category.</p>
             <a href="{{ route('rfqs.create') }}?category={{ $category->id }}" class="inline-block mt-4 px-6 py-2.5 bg-amber-500 text-white font-bold rounded-xl text-xs shadow">
-                Post RFQ in {{ $category->name }}
+                Post Requirement in {{ $category->name }}
             </a>
         </div>
     @else

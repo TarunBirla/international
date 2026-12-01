@@ -36,7 +36,7 @@
                         onclick="window.openRfqModal()"
                         class="py-2.5 px-3 rounded-xl bg-white text-slate-900 font-extrabold text-xs shadow-sm flex items-center justify-center space-x-1.5 active:scale-95 transition">
                     <i class="fa-regular fa-file-lines text-brand-700"></i>
-                    <span>Post RFQ</span>
+                    <span>Requirement</span>
                 </button>
                 <a href="{{ route('products.index') }}"
                    class="py-2.5 px-3 rounded-xl bg-amber-500 text-white font-extrabold text-xs shadow-sm flex items-center justify-center space-x-1.5 active:scale-95 transition">

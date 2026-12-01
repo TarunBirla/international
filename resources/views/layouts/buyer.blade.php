@@ -257,7 +257,7 @@
                 <a href="{{ route('rfqs.create') }}" class="w-12 h-12 rounded-2xl bg-sky-600 text-white shadow-lg shadow-sky-600/30 border-2 border-white flex items-center justify-center active:scale-90 transition">
                     <i class="fa-solid fa-plus text-lg"></i>
                 </a>
-                <span class="text-[10px] font-extrabold text-sky-700 mt-0.5">Post RFQ</span>
+                <span class="text-[10px] font-extrabold text-sky-700 mt-0.5">Requirement</span>
             </div>
             <a href="{{ route('buyer.orders') }}" class="flex flex-col items-center justify-center space-y-0.5 py-1 {{ request()->routeIs('buyer.orders*') ? 'text-sky-700' : 'text-slate-500' }}">
                 <i class="fa-solid fa-receipt text-base"></i>

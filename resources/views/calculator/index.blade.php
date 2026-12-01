@@ -187,7 +187,7 @@
                     <div class="pt-3 border-t border-slate-200 text-center">
                         <span class="text-xs text-slate-500 block mb-3">Total HMRC Duties & Taxes Payable: <strong class="text-slate-900">£{{ number_format($result['total_customs_payable_gbp'], 2) }}</strong></span>
                         <a href="{{ route('rfqs.create') }}" class="inline-block w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs transition">
-                            Post RFQ with This Target Cost
+                            Post Requirement with This Target Cost
                         </a>
                     </div>
                 </div>
