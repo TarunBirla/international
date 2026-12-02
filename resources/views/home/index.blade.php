@@ -17,9 +17,9 @@
             <div class="flex items-center justify-between">
                 <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold tracking-wide text-blue-100">
                     <i class="fa-solid fa-shield-halved text-emerald-300 text-[9px]"></i>
-                    <span>UK's #1 B2B Marketplace</span>
+                    <span>UK's Top Online B2B Marketplace</span>
                 </span>
-                <span class="text-[10px] font-bold text-blue-200">2.5M+ Buyers</span>
+                <span class="text-[10px] font-bold text-blue-200"> Buyers</span>
             </div>
 
             <div>
@@ -45,20 +45,20 @@
                 </a>
             </div>
 
-            <div class="pt-2.5 border-t border-white/15 grid grid-cols-3 text-center">
-                <div>
-                    <span class="text-xs font-black block">150K+</span>
-                    <span class="text-[9px] text-blue-200 uppercase font-bold">Sellers</span>
-                </div>
-                <div class="border-x border-white/15">
-                    <span class="text-xs font-black block">12M+</span>
-                    <span class="text-[9px] text-blue-200 uppercase font-bold">Products</span>
-                </div>
-                <div>
-                    <span class="text-xs font-black block">25+ Yrs</span>
-                    <span class="text-[9px] text-blue-200 uppercase font-bold">Trust</span>
-                </div>
-            </div>
+            <!--<div class="pt-2.5 border-t border-white/15 grid grid-cols-3 text-center">-->
+            <!--    <div>-->
+            <!--        <span class="text-xs font-black block">150K+</span>-->
+            <!--        <span class="text-[9px] text-blue-200 uppercase font-bold">Sellers</span>-->
+            <!--    </div>-->
+            <!--    <div class="border-x border-white/15">-->
+            <!--        <span class="text-xs font-black block">12M+</span>-->
+            <!--        <span class="text-[9px] text-blue-200 uppercase font-bold">Products</span>-->
+            <!--    </div>-->
+            <!--    <div>-->
+            <!--        <span class="text-xs font-black block">25+ Yrs</span>-->
+            <!--        <span class="text-[9px] text-blue-200 uppercase font-bold">Trust</span>-->
+            <!--    </div>-->
+            <!--</div>-->
         </div>
     </div>
 
@@ -120,10 +120,10 @@
             <!-- Left Headline & Subtext -->
             <div class="space-y-1">
                 <h1 class="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight leading-snug">
-                    UK's Largest Online <span class="font-extrabold text-white">B2B Marketplace</span>
+                    UK's Top Online  <span class="font-extrabold text-white">B2B Marketplace</span>
                 </h1>
                 <p class="text-xs sm:text-sm text-blue-200/90 font-medium">
-                    Connecting 2.5M+ Buyers with Trusted Sellers
+                   Connecting Buyers with Trusted Sellers from China, India, Europe and other countries
                 </p>
             </div>
 
@@ -173,29 +173,29 @@
         </div>
 
         <!-- Bottom Stats Strip (Exactly as shown in image) -->
-        <div class="pt-3.5 sm:pt-4 border-t border-white/15 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 text-white">
+        <!--<div class="pt-3.5 sm:pt-4 border-t border-white/15 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 text-white">-->
             
-            <div class="flex items-baseline space-x-1.5 sm:space-x-2">
-                <span class="text-lg sm:text-xl md:text-2xl font-black text-white">2.5M+</span>
-                <span class="text-[10px] sm:text-xs text-blue-200 uppercase font-bold tracking-wider">Buyers</span>
-            </div>
+        <!--    <div class="flex items-baseline space-x-1.5 sm:space-x-2">-->
+        <!--        <span class="text-lg sm:text-xl md:text-2xl font-black text-white">2.5M+</span>-->
+        <!--        <span class="text-[10px] sm:text-xs text-blue-200 uppercase font-bold tracking-wider">Buyers</span>-->
+        <!--    </div>-->
 
-            <div class="flex items-baseline space-x-1.5 sm:space-x-2">
-                <span class="text-lg sm:text-xl md:text-2xl font-black text-white">150K+</span>
-                <span class="text-[10px] sm:text-xs text-blue-200 uppercase font-bold tracking-wider">Sellers</span>
-            </div>
+        <!--    <div class="flex items-baseline space-x-1.5 sm:space-x-2">-->
+        <!--        <span class="text-lg sm:text-xl md:text-2xl font-black text-white">150K+</span>-->
+        <!--        <span class="text-[10px] sm:text-xs text-blue-200 uppercase font-bold tracking-wider">Sellers</span>-->
+        <!--    </div>-->
 
-            <div class="flex items-baseline space-x-1.5 sm:space-x-2">
-                <span class="text-lg sm:text-xl md:text-2xl font-black text-white">12M+</span>
-                <span class="text-[10px] sm:text-xs text-blue-200 uppercase font-bold tracking-wider">Products & Services</span>
-            </div>
+        <!--    <div class="flex items-baseline space-x-1.5 sm:space-x-2">-->
+        <!--        <span class="text-lg sm:text-xl md:text-2xl font-black text-white">12M+</span>-->
+        <!--        <span class="text-[10px] sm:text-xs text-blue-200 uppercase font-bold tracking-wider">Products & Services</span>-->
+        <!--    </div>-->
 
-            <div class="flex items-baseline space-x-1.5 sm:space-x-2">
-                <span class="text-lg sm:text-xl md:text-2xl font-black text-white">25+ Years</span>
-                <span class="text-[10px] sm:text-xs text-blue-200 uppercase font-bold tracking-wider">Empowering Businesses</span>
-            </div>
+        <!--    <div class="flex items-baseline space-x-1.5 sm:space-x-2">-->
+        <!--        <span class="text-lg sm:text-xl md:text-2xl font-black text-white">25+ Years</span>-->
+        <!--        <span class="text-[10px] sm:text-xs text-blue-200 uppercase font-bold tracking-wider">Empowering Businesses</span>-->
+        <!--    </div>-->
 
-        </div>
+        <!--</div>-->
 
     </div>
 </section>
