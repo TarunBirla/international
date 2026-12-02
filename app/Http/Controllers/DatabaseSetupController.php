@@ -561,4 +561,64 @@ class DatabaseSetupController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * 1-Click Live Route:
+     * Visit /setup-images (or /update-images) to match and update proper local images
+     * for all Categories, Subcategories, and Products based on their names.
+     */
+    public function setupImages()
+    {
+        try {
+            $categoriesUpdated = 0;
+            $subcategoriesUpdated = 0;
+            $productsUpdated = 0;
+
+            $categories = \App\Models\Category::all();
+            foreach ($categories as $cat) {
+                $raw = (string) $cat->getRawOriginal('image');
+                // Update if empty, external unsplash URL, or missing local file
+                $isLocalExisting = $raw !== '' && !str_starts_with($raw, 'http') && file_exists(public_path(ltrim($raw, '/')));
+                $needsUpdate = empty($raw) || str_contains($raw, 'unsplash.com') || !$isLocalExisting;
+
+                if ($needsUpdate) {
+                    $matched = \App\Models\Category::resolveImagePathByName($cat->name, $cat->slug, !empty($cat->parent_id));
+                    $cat->image = $matched;
+                    $cat->save();
+                    if ($cat->parent_id) {
+                        $subcategoriesUpdated++;
+                    } else {
+                        $categoriesUpdated++;
+                    }
+                }
+            }
+
+            $products = \App\Models\Product::with('category')->get();
+            foreach ($products as $prod) {
+                $raw = (string) $prod->getRawOriginal('main_image');
+                $isLocalExisting = $raw !== '' && !str_starts_with($raw, 'http') && file_exists(public_path(ltrim($raw, '/')));
+                $needsUpdate = empty($raw) || str_contains($raw, 'unsplash.com') || !$isLocalExisting;
+
+                if ($needsUpdate) {
+                    $matched = \App\Models\Product::resolveImagePathByName($prod->name, $prod->category->slug ?? null);
+                    $prod->main_image = $matched;
+                    $prod->save();
+                    $productsUpdated++;
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'All Categories, Subcategories, and Products updated with name-matched local images!',
+                'categories_updated' => $categoriesUpdated,
+                'subcategories_updated' => $subcategoriesUpdated,
+                'products_updated' => $productsUpdated,
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error updating images: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
 }

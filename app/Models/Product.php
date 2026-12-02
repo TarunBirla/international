@@ -140,15 +140,71 @@ class Product extends Model
 
     public function getMainImageAttribute($value): string
     {
-        if (empty($value)) {
-            return 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&q=80';
+        if (!empty($value)) {
+            if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
+                return $value;
+            }
+            return asset(ltrim($value, '/'));
         }
 
-        if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
-            return $value;
+        return asset(self::resolveImagePathByName($this->name ?? '', $this->category->slug ?? null));
+    }
+
+    /**
+     * Resolve local catalog image path based on product name & category slug
+     */
+    public static function resolveImagePathByName(string $name, ?string $categorySlug = null): string
+    {
+        $text = strtolower(trim($name . ' ' . ($categorySlug ?? '')));
+
+        $map = [
+            'press brake' => 'uploads/products/hydraulic-cnc-press-brake.jpg',
+            'cnc' => 'uploads/products/hydraulic-cnc-press-brake.jpg',
+            'hydraulic' => 'uploads/subcategories/hydraulic-presses.jpg',
+            'lathe' => 'uploads/subcategories/lathe-milling-tools.jpg',
+            'milling' => 'uploads/subcategories/lathe-milling-tools.jpg',
+            'robot' => 'uploads/subcategories/robotics-automation.jpg',
+            'tmt' => 'uploads/products/fe-550d-tmt-steel-rebars.jpg',
+            'rebar' => 'uploads/products/fe-550d-tmt-steel-rebars.jpg',
+            'steel bar' => 'uploads/subcategories/tmt-steel-bars.jpg',
+            'cement' => 'uploads/subcategories/industrial-cement.jpg',
+            'pipe' => 'uploads/subcategories/structural-steel-pipes.jpg',
+            'flange' => 'uploads/subcategories/structural-steel-pipes.jpg',
+            'scaffold' => 'uploads/subcategories/scaffolding-formwork.jpg',
+            'solar' => 'uploads/products/550w-bifacial-solar-panel.jpg',
+            'motor' => 'uploads/subcategories/3-phase-electric-motors.jpg',
+            'transformer' => 'uploads/subcategories/power-transformers.jpg',
+            'switchgear' => 'uploads/subcategories/switchgear-relays.jpg',
+            'plc' => 'uploads/subcategories/switchgear-relays.jpg',
+            'corrugated' => 'uploads/products/5-ply-corrugated-boxes.jpg',
+            'shipping box' => 'uploads/products/5-ply-corrugated-boxes.jpg',
+            'box' => 'uploads/subcategories/corrugated-shipping-boxes.jpg',
+            'strapping' => 'uploads/subcategories/industrial-strapping-tape.jpg',
+            'tape' => 'uploads/subcategories/packaging-film-tape.jpg',
+            'pallet' => 'uploads/subcategories/storage-crates-pallets.jpg',
+            'crate' => 'uploads/subcategories/storage-crates-pallets.jpg',
+            'acetone' => 'uploads/products/acetone-solvent-200l-drum.jpg',
+            'drum' => 'uploads/products/acetone-solvent-200l-drum.jpg',
+            'solvent' => 'uploads/subcategories/industrial-solvents.jpg',
+            'dye' => 'uploads/subcategories/organic-pigments-dyes.jpg',
+            'pigment' => 'uploads/subcategories/organic-pigments-dyes.jpg',
+            'water' => 'uploads/subcategories/water-treatment-chemicals.jpg',
+            'resin' => 'uploads/subcategories/polymer-resins.jpg',
+            'polymer' => 'uploads/subcategories/polymer-resins.jpg',
+            'machinery' => 'uploads/categories/industrial-machinery.jpg',
+            'building' => 'uploads/categories/building-construction.jpg',
+            'electronic' => 'uploads/categories/electronics-electrical.jpg',
+            'packaging' => 'uploads/categories/packaging-paper.jpg',
+            'chemical' => 'uploads/categories/chemicals-dyes.jpg',
+        ];
+
+        foreach ($map as $keyword => $path) {
+            if (str_contains($text, $keyword)) {
+                return $path;
+            }
         }
 
-        return asset(ltrim($value, '/'));
+        return 'uploads/products/hydraulic-cnc-press-brake.jpg';
     }
 
     public function getCountryFlagAttribute(): string

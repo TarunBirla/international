@@ -820,7 +820,8 @@ class AdminDashboardController extends Controller
             'direct_purchase_enabled' => 'nullable|boolean',
         ]);
 
-        $mainImagePath = 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&q=80';
+        $catObj = Category::find($validated['category_id']);
+        $mainImagePath = Product::resolveImagePathByName($validated['name'], $catObj->slug ?? null);
         $uploadedFile = $request->file('image') ?? $request->file('main_image');
         if ($uploadedFile && $uploadedFile->isValid()) {
             $uploadDir = public_path('uploads/products');

@@ -77,7 +77,8 @@ class SupplierDashboardController extends Controller
             'status' => 'required|in:active,draft,out_of_stock',
         ]);
 
-        $mainImagePath = 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&h=600&fit=crop';
+        $catObj = Category::find($validated['category_id']);
+        $mainImagePath = Product::resolveImagePathByName($validated['name'], $catObj->slug ?? null);
         $uploadedFile = $request->file('image') ?? $request->file('main_image');
         if ($uploadedFile && $uploadedFile->isValid()) {
             $uploadDir = public_path('uploads/products');

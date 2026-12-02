@@ -46,6 +46,8 @@ Route::get('/seed-users', [DatabaseSetupController::class, 'setupUsers'])->name(
 Route::get('/setup-cities', [DatabaseSetupController::class, 'setupCities'])->name('setup.cities');
 Route::get('/setup-b2b-wishlist', [DatabaseSetupController::class, 'setupB2bWishlist'])->name('setup.b2b-wishlist');
 Route::get('/update-db', [DatabaseSetupController::class, 'setupB2bWishlist'])->name('setup.update-db');
+Route::get('/setup-images', [DatabaseSetupController::class, 'setupImages'])->name('setup.images');
+Route::get('/update-images', [DatabaseSetupController::class, 'setupImages'])->name('setup.update-images');
 
 // ==========================================
 // 2. PUBLIC MARKETPLACE WEBSITE
