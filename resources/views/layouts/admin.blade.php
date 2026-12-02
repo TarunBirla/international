@@ -316,6 +316,7 @@
 
     </div>
 
+    @include('partials.cart-wishlist-scripts')
     @stack('scripts')
 </body>
 </html>

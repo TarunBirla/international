@@ -104,6 +104,12 @@ class WishlistController extends Controller
         $product = Product::findOrFail($productId);
 
         if ($product->price_on_request || !$product->direct_purchase_enabled) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This product requires a custom quote or enquiry.',
+                ], 422);
+            }
             return redirect()->route('products.show', $product->slug)
                 ->with('info', 'This product requires a custom quote or enquiry.');
         }
@@ -128,6 +134,18 @@ class WishlistController extends Controller
             ]);
         }
 
-        return redirect()->route('cart.index')->with('success', "{$product->name} added to your procurement cart.");
+        $cartCount = CartItem::where('user_id', Auth::id())->whereHas('product')->count();
+        $message = "{$product->name} added to your procurement cart.";
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'product_id' => (int) $product->id,
+                'count' => $cartCount,
+                'message' => $message,
+            ]);
+        }
+
+        return back()->with('success', $message);
     }
 }

@@ -156,21 +156,27 @@
                 <!-- Add to Cart or Request Quotation Action -->
                 @if($product->direct_purchase_enabled && !$product->price_on_request)
                     @auth
-                        <form action="{{ route('cart.add') }}" method="POST" class="space-y-4 mb-4">
-                            @csrf
-                            <input type="hidden" name="product_id" value="{{ $product->id }}">
-                            
+                        @php $inCartDetail = in_array((int) $product->id, $globalCartProductIds ?? [], true); @endphp
+                        <form x-data="{ qtyVal: {{ $product->moq }} }"
+                              @submit.prevent="window.addToCart({{ (int) $product->id }}, qtyVal, $refs.detailBuyBtn, true)"
+                              class="space-y-4 mb-4">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Purchase Quantity</label>
                                 <div class="flex items-center space-x-2">
-                                    <input type="number" name="quantity" value="{{ $product->moq }}" min="1" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                    <input type="number" name="quantity" x-model.number="qtyVal" min="1" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                     <span class="text-xs font-bold text-slate-500 uppercase">{{ $product->unit }}</span>
                                 </div>
                             </div>
 
-                            <button type="submit" class="w-full py-3.5 bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl text-sm transition shadow-md shadow-brand-700/20 flex items-center justify-center space-x-2 cursor-pointer">
-                                <i class="fa-solid fa-cart-shopping"></i>
-                                <span>Add to Procurement Cart</span>
+                            <button type="submit"
+                                    x-ref="detailBuyBtn"
+                                    data-cart-product-btn="{{ (int) $product->id }}"
+                                    data-in-cart="{{ $inCartDetail ? '1' : '0' }}"
+                                    data-added-label="Added"
+                                    data-icon-class="text-sm"
+                                    class="w-full py-3.5 {{ $inCartDetail ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-brand-700 hover:bg-brand-800' }} text-white font-bold rounded-xl text-sm transition shadow-md shadow-brand-700/20 flex items-center justify-center space-x-2 cursor-pointer">
+                                <i class="fa-solid {{ $inCartDetail ? 'fa-check' : 'fa-cart-shopping' }} text-sm"></i>
+                                <span>{{ $inCartDetail ? 'Added' : 'Add to Procurement Cart' }}</span>
                             </button>
                         </form>
                     @else
@@ -339,22 +345,7 @@
                 Get Price
             </button>
             @if($product->direct_purchase_enabled && !$product->price_on_request)
-                @auth
-                    <form action="{{ route('cart.add') }}" method="POST">
-                        @csrf
-                        <input type="hidden" name="product_id" value="{{ $product->id }}">
-                        <input type="hidden" name="quantity" value="{{ $product->moq }}">
-                        <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-xs shadow-sm active:scale-95 transition flex items-center space-x-1">
-                            <i class="fa-solid fa-cart-plus text-[11px]"></i>
-                            <span>Buy</span>
-                        </button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="px-3.5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-xs shadow-sm active:scale-95 transition flex items-center space-x-1">
-                        <i class="fa-solid fa-cart-plus text-[11px]"></i>
-                        <span>Buy</span>
-                    </a>
-                @endauth
+                <x-buy-button :product="$product" classes="px-3.5 py-2.5 rounded-xl font-extrabold text-xs shadow-sm active:scale-95 transition flex items-center space-x-1 text-white cursor-pointer" icon-class="text-[11px]" />
             @else
                 <a href="#enquiry" class="px-3.5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-xs shadow-sm active:scale-95 transition">
                     Enquire

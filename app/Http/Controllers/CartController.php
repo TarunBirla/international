@@ -52,6 +52,12 @@ class CartController extends Controller
         $product = Product::findOrFail($validated['product_id']);
 
         if ($product->price_on_request || !$product->direct_purchase_enabled) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This product requires a quotation or enquiry and cannot be added directly to cart.',
+                ], 422);
+            }
             return back()->with('error', 'This product requires a quotation or enquiry and cannot be added directly to cart.');
         }
 
@@ -75,7 +81,19 @@ class CartController extends Controller
             ]);
         }
 
-        return redirect()->route('cart.index')->with('success', "{$product->name} added to your procurement cart.");
+        $cartCount = CartItem::where('user_id', Auth::id())->whereHas('product')->count();
+        $message = "{$product->name} added to your procurement cart.";
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'product_id' => (int) $product->id,
+                'count' => $cartCount,
+                'message' => $message,
+            ]);
+        }
+
+        return back()->with('success', $message);
     }
 
     public function update(Request $request, $id)

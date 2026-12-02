@@ -67,14 +67,7 @@
                             Details
                         </a>
                         @if($product->direct_purchase_enabled && !$product->price_on_request)
-                            <form action="{{ route('wishlist.move-to-cart', $product->id) }}" method="POST">
-                                @csrf
-                                <input type="hidden" name="quantity" value="{{ $product->moq }}">
-                                <button type="submit" class="w-full py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white transition flex items-center justify-center space-x-1 cursor-pointer">
-                                    <i class="fa-solid fa-cart-plus text-[10px]"></i>
-                                    <span>Add Cart</span>
-                                </button>
-                            </form>
+                            <x-buy-button :product="$product" label="Add Cart" added-label="Added" classes="w-full py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center space-x-1 cursor-pointer text-white" icon-class="text-[10px]" />
                         @else
                             <button type="button" onclick="window.openRfqModal('{{ addslashes($product->name) }}')" class="w-full py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer">
                                 Get Price

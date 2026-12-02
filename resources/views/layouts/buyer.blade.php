@@ -145,9 +145,7 @@
                             <i class="fa-solid fa-cart-shopping w-4 text-center {{ request()->routeIs('cart.*') ? 'text-sky-600' : 'text-slate-400' }}"></i>
                             <span>Cart</span>
                         </span>
-                        @if(($globalCartCount ?? 0) > 0)
-                            <span class="px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-extrabold">{{ $globalCartCount }}</span>
-                        @endif
+                        <span class="js-cart-badge px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-extrabold {{ ($globalCartCount ?? 0) > 0 ? '' : 'hidden' }}">{{ $globalCartCount ?? 0 }}</span>
                     </a>
                     <a href="{{ route('wishlist.index') }}" 
                        class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('wishlist.*') ? 'bg-rose-50 text-rose-600 shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
@@ -246,9 +244,7 @@
 
                 <a href="{{ route('cart.index') }}" title="Procurement Cart" class="p-2 text-slate-500 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition relative">
                     <i class="fa-solid fa-cart-shopping text-base"></i>
-                    @if(($globalCartCount ?? 0) > 0)
-                        <span class="absolute top-0.5 right-0.5 w-4 h-4 bg-sky-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center">{{ $globalCartCount }}</span>
-                    @endif
+                    <span class="js-cart-badge absolute top-0.5 right-0.5 w-4 h-4 bg-sky-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center {{ ($globalCartCount ?? 0) > 0 ? '' : 'hidden' }}">{{ $globalCartCount ?? 0 }}</span>
                 </a>
 
                 <a href="{{ route('home') }}" target="_blank" title="Go to storefront" class="p-2 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition">
@@ -295,6 +291,7 @@
         </div>
     </nav>
 
+    @include('partials.cart-wishlist-scripts')
     @stack('scripts')
 </body>
 </html>

@@ -143,11 +143,9 @@
                        class="relative w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center active:scale-95 transition"
                        aria-label="Procurement Cart">
                         <i class="fa-solid fa-cart-shopping text-sm"></i>
-                        @if($cartCount > 0)
-                            <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-rose-600 text-white font-bold text-[10px] rounded-full flex items-center justify-center shadow">
-                                {{ $cartCount }}
-                            </span>
-                        @endif
+                        <span class="js-cart-badge absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-rose-600 text-white font-bold text-[10px] rounded-full flex items-center justify-center shadow {{ $cartCount > 0 ? '' : 'hidden' }}">
+                            {{ $cartCount }}
+                        </span>
                     </a>
 
                     @auth
@@ -250,11 +248,9 @@
                     <!-- Cart Link -->
                     <a href="{{ route('cart.index') }}" class="relative p-2.5 text-slate-600 hover:text-brand-700 rounded-xl hover:bg-slate-50 transition" title="Procurement Cart">
                         <i class="fa-solid fa-cart-shopping text-lg"></i>
-                        @if($cartCount > 0)
-                            <span class="absolute top-1 right-1 w-5 h-5 bg-rose-600 text-white font-bold text-[10px] rounded-full flex items-center justify-center shadow">
-                                {{ $cartCount }}
-                            </span>
-                        @endif
+                        <span class="js-cart-badge absolute top-1 right-1 w-5 h-5 bg-rose-600 text-white font-bold text-[10px] rounded-full flex items-center justify-center shadow {{ $cartCount > 0 ? '' : 'hidden' }}">
+                            {{ $cartCount }}
+                        </span>
                     </a>
 
                     <!-- Auth Dropdown / Buttons -->
@@ -740,62 +736,7 @@
     <!-- Global RFQ (Post Requirement) Modal Component -->
     <x-rfq-modal />
 
-    <script>
-        window.toggleWishlist = async function (productId, btn) {
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-            try {
-                const res = await fetch("{{ route('wishlist.toggle') }}", {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken
-                    },
-                    body: JSON.stringify({ product_id: productId })
-                });
-
-                if (res.status === 401) {
-                    window.location.href = "{{ route('login') }}";
-                    return;
-                }
-
-                const data = await res.json();
-                if (!res.ok || !data.success) {
-                    throw new Error(data.message || 'Unable to update wishlist.');
-                }
-
-                // Update clicked button icon state
-                if (btn) {
-                    btn.dataset.wishlisted = data.added ? '1' : '0';
-                    const icon = btn.querySelector('i');
-                    if (icon) {
-                        icon.classList.toggle('fa-solid', data.added);
-                        icon.classList.toggle('fa-regular', !data.added);
-                        icon.classList.toggle('text-rose-500', data.added);
-                        icon.classList.toggle('text-slate-500', !data.added);
-                    }
-                }
-
-                // Update all wishlist count badges across header & drawer
-                document.querySelectorAll('.js-wishlist-badge').forEach(el => {
-                    el.textContent = data.count;
-                    el.classList.toggle('hidden', data.count <= 0);
-                });
-
-                window.dispatchEvent(new CustomEvent('notify', {
-                    detail: {
-                        message: data.message,
-                        type: data.added ? 'success' : 'info',
-                        title: data.added ? 'Saved to Wishlist' : 'Removed'
-                    }
-                }));
-            } catch (err) {
-                window.dispatchEvent(new CustomEvent('notify', {
-                    detail: { message: err.message || 'Wishlist error.', type: 'error', title: 'Error' }
-                }));
-            }
-        };
-    </script>
+    @include('partials.cart-wishlist-scripts')
 
     @stack('scripts')
 </body>

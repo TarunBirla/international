@@ -393,22 +393,7 @@
 
                         <!-- GET BEST PRICE / BUY BUTTON -->
                         @if($product->direct_purchase_enabled && !$product->price_on_request)
-                            @auth
-                                <form action="{{ route('cart.add') }}" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                    <input type="hidden" name="quantity" value="{{ $product->moq }}">
-                                    <button type="submit" class="w-full text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white active:scale-95 transition flex items-center justify-center space-x-1 cursor-pointer">
-                                        <i class="fa-solid fa-cart-plus text-[9px] sm:text-[10px]"></i>
-                                        <span>Buy</span>
-                                    </button>
-                                </form>
-                            @else
-                                <a href="{{ route('login') }}" class="w-full text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white active:scale-95 transition flex items-center justify-center space-x-1">
-                                    <i class="fa-solid fa-cart-plus text-[9px] sm:text-[10px]"></i>
-                                    <span>Buy</span>
-                                </a>
-                            @endauth
+                            <x-buy-button :product="$product" />
                         @else
                                     <button type="button" 
                                             onclick="window.openRfqModal('{{ addslashes($product->name) }}')" 
