@@ -24,6 +24,9 @@ class Product extends Model
         'gallery_images',
         'currency',
         'base_price',
+        'b2b_price',
+        'b2c_price',
+        'b2b_min_qty',
         'price_on_request',
         'moq',
         'unit',
@@ -48,6 +51,9 @@ class Product extends Model
         'direct_purchase_enabled' => 'boolean',
         'is_featured' => 'boolean',
         'base_price' => 'float',
+        'b2b_price' => 'float',
+        'b2c_price' => 'float',
+        'b2b_min_qty' => 'integer',
         'weight_kg' => 'float',
     ];
 
@@ -81,25 +87,55 @@ class Product extends Model
         return $this->hasMany(Quotation::class);
     }
 
+    public function wishlists()
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
+    public function getB2bPriceAttribute($value): float
+    {
+        if ($value !== null && (float) $value > 0) {
+            return (float) $value;
+        }
+        return (float) ($this->attributes['base_price'] ?? 0);
+    }
+
+    public function getB2cPriceAttribute($value): float
+    {
+        if ($value !== null && (float) $value > 0) {
+            return (float) $value;
+        }
+        $base = (float) ($this->attributes['base_price'] ?? 0);
+        return round($base * 1.25, 2);
+    }
+
+    public function getB2bThreshold(): int
+    {
+        $min = (int) ($this->attributes['b2b_min_qty'] ?? 100);
+        return $min > 0 ? $min : 100;
+    }
+
+    public function isB2bQuantity(int $quantity): bool
+    {
+        return $quantity >= $this->getB2bThreshold();
+    }
+
+    public function getPricingTierForQuantity(int $quantity): string
+    {
+        return $this->isB2bQuantity($quantity) ? 'B2B' : 'B2C';
+    }
+
     public function getEffectivePriceForQuantity(int $quantity): float
     {
         if ($this->price_on_request) {
             return 0.00;
         }
 
-        if (!empty($this->volume_pricing) && is_array($this->volume_pricing)) {
-            foreach ($this->volume_pricing as $tier) {
-                if (isset($tier['min']) && isset($tier['price'])) {
-                    $min = (int) $tier['min'];
-                    $max = isset($tier['max']) && $tier['max'] > 0 ? (int) $tier['max'] : PHP_INT_MAX;
-                    if ($quantity >= $min && $quantity <= $max) {
-                        return (float) $tier['price'];
-                    }
-                }
-            }
+        if ($quantity >= $this->getB2bThreshold()) {
+            return (float) $this->b2b_price;
         }
 
-        return (float) $this->base_price;
+        return (float) $this->b2c_price;
     }
 
     public function getMainImageAttribute($value): string

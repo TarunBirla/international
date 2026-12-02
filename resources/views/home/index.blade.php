@@ -334,10 +334,12 @@
                 <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden hover:shadow-lg active:scale-[0.99] transition duration-200 flex flex-col justify-between group shadow-xs lg:shadow-none">
                     <div>
                         <!-- Product Image (Aspect Ratio 4:3) -->
-                        <a href="{{ route('products.show', $product->slug) }}" class="block relative aspect-[4/3] bg-slate-100 overflow-hidden">
-                            <img src="{{ $product->main_image }}" alt="{{ $product->name }}" 
-                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                                 loading="lazy">
+                        <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+                            <a href="{{ route('products.show', $product->slug) }}" class="block w-full h-full">
+                                <img src="{{ $product->main_image }}" alt="{{ $product->name }}" 
+                                     class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                     loading="lazy">
+                            </a>
                             
                             <!-- Origin Country Badge -->
                             <div class="absolute top-1.5 left-1.5 bg-white/95 backdrop-blur-sm px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold text-slate-800 shadow-xs flex items-center space-x-1">
@@ -345,13 +347,18 @@
                                 <span class="hidden sm:inline">{{ $product->origin_country }}</span>
                             </div>
 
+                            <!-- Wishlist Heart Button -->
+                            <div class="absolute top-1.5 right-1.5 z-10">
+                                <x-wishlist-button :product-id="$product->id" />
+                            </div>
+
                             @if($product->company && $product->company->is_verified)
-                                <div class="absolute top-1.5 right-1.5 bg-emerald-600 text-white px-1.5 py-0.5 rounded-md text-[8px] sm:text-[9px] font-bold uppercase shadow-xs flex items-center space-x-0.5">
+                                <div class="absolute bottom-1.5 left-1.5 bg-emerald-600/95 text-white px-1.5 py-0.5 rounded-md text-[8px] sm:text-[9px] font-bold uppercase shadow-xs flex items-center space-x-0.5">
                                     <i class="fa-solid fa-circle-check"></i>
                                     <span class="hidden sm:inline">Verified</span>
                                 </div>
                             @endif
-                        </a>
+                        </div>
 
                         <!-- Content -->
                         <div class="p-2 lg:p-3.5">
@@ -363,16 +370,16 @@
                                 <span class="hidden sm:inline">Seller: </span><strong class="text-slate-700">{{ $product->company->company_name ?? 'Verified Seller' }}</strong>
                             </div>
 
-                            <!-- Price / MOQ -->
-                            <div class="bg-slate-50 p-1.5 lg:p-2 rounded-xl border border-slate-100 mb-1.5 lg:mb-2">
-                                <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-1">
-                                    <div>
-                                        <span class="text-xs sm:text-base font-black text-slate-900">£{{ number_format($product->base_price, 2) }}</span>
-                                        <span class="text-[9px] sm:text-[10px] text-slate-500">/ {{ $product->unit }}</span>
-                                    </div>
-                                    <div class="text-[9px] sm:text-[10px] font-semibold text-slate-500">
-                                        MOQ: <strong class="text-slate-800">{{ $product->moq }}</strong>
-                                    </div>
+                            <!-- Dual B2B / B2C Pricing -->
+                            @php $b2bMin = $product->getB2bThreshold(); @endphp
+                            <div class="bg-slate-50 p-1.5 lg:p-2 rounded-xl border border-slate-100 mb-1.5 lg:mb-2 space-y-1">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[9px] sm:text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.2 rounded">B2B {{ $b2bMin }}+</span>
+                                    <span class="text-xs sm:text-sm font-black text-slate-900">£{{ number_format($product->b2b_price, 2) }}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[9px] sm:text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/70 px-1.5 py-0.2 rounded">B2C &lt;{{ $b2bMin }}</span>
+                                    <span class="text-[11px] sm:text-xs font-extrabold text-slate-700">£{{ number_format($product->b2c_price, 2) }}</span>
                                 </div>
                             </div>
                         </div>
@@ -389,8 +396,8 @@
                                     <form action="{{ route('cart.add') }}" method="POST">
                                         @csrf
                                         <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                        <input type="hidden" name="quantity" value="{{ $product->moq }}">
-                                        <button type="submit" class="w-full text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white active:scale-95 transition flex items-center justify-center space-x-1">
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="w-full text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white active:scale-95 transition flex items-center justify-center space-x-1 cursor-pointer">
                                             <i class="fa-solid fa-cart-plus text-[9px] sm:text-[10px]"></i>
                                             <span>Buy</span>
                                         </button>

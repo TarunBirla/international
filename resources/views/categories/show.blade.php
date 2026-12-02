@@ -66,10 +66,15 @@
                 <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-lg transition duration-200 flex flex-col justify-between group">
                     <div>
                         <div class="relative h-40 sm:h-48 bg-slate-100 overflow-hidden">
-                            <img src="{{ $product->main_image }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
+                            <a href="{{ route('products.show', $product->slug) }}" class="block w-full h-full">
+                                <img src="{{ $product->main_image }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
+                            </a>
                             <div class="absolute top-2 sm:top-2.5 left-2 sm:left-2.5 bg-white/95 backdrop-blur-xs px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-800 shadow-xs flex items-center space-x-1">
                                 <span>{{ $product->country_flag }}</span>
                                 <span class="truncate max-w-[80px] sm:max-w-none">{{ $product->origin_country }}</span>
+                            </div>
+                            <div class="absolute top-2 sm:top-2.5 right-2 sm:right-2.5 z-10">
+                                <x-wishlist-button :product-id="$product->id" />
                             </div>
                         </div>
                         <div class="p-3 sm:p-4">
@@ -77,9 +82,16 @@
                                 <a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a>
                             </h3>
                             <span class="text-[11px] sm:text-xs text-slate-500 block mb-2 sm:mb-3 line-clamp-1">{{ $product->company->company_name ?? 'Supplier' }}</span>
-                            <div class="bg-slate-50 p-2 sm:p-2.5 rounded-xl border border-slate-100 flex items-baseline justify-between">
-                                <span class="font-black text-slate-900 text-xs sm:text-base">£{{ number_format($product->base_price, 2) }}</span>
-                                <span class="text-[10px] sm:text-xs text-slate-500">MOQ: {{ $product->moq }}</span>
+                            @php $b2bMin = $product->getB2bThreshold(); @endphp
+                            <div class="bg-slate-50 p-2 sm:p-2.5 rounded-xl border border-slate-100 space-y-1">
+                                <div class="flex items-center justify-between text-[10px] sm:text-xs">
+                                    <span class="font-extrabold text-emerald-700">B2B ({{ $b2bMin }}+)</span>
+                                    <span class="font-black text-slate-900">£{{ number_format($product->b2b_price, 2) }}</span>
+                                </div>
+                                <div class="flex items-center justify-between text-[10px] sm:text-xs">
+                                    <span class="font-bold text-amber-700">B2C (&lt;{{ $b2bMin }})</span>
+                                    <span class="font-extrabold text-slate-700">£{{ number_format($product->b2c_price, 2) }}</span>
+                                </div>
                             </div>
                         </div>
                     </div>

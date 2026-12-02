@@ -21,20 +21,114 @@
 </div>
 @endif
 
-<div class="{{ auth()->check() ? 'space-y-6' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10' }}">
+<div class="{{ auth()->check() ? 'space-y-6' : 'max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 lg:py-10' }}"
+     x-data="{
+        items: @js($checkoutItemsJson),
+        selected: @js($preselectedIds),
+        toggleAll() {
+            if (this.selected.length === this.items.length) {
+                this.selected = [];
+            } else {
+                this.selected = this.items.map(i => i.id);
+            }
+        },
+        get selectedItems() {
+            return this.items.filter(i => this.selected.includes(i.id));
+        },
+        get selectedSubtotal() {
+            return this.selectedItems.reduce((sum, i) => sum + Number(i.line_total), 0);
+        },
+        get selectedWeight() {
+            return this.selectedItems.reduce((sum, i) => sum + Number(i.weight), 0);
+        },
+        get selectedSuppliersCount() {
+            return new Set(this.selectedItems.map(i => i.supplier_id)).size;
+        },
+        get selectedShipping() {
+            if (this.selectedItems.length === 0) return 0;
+            return (this.selectedSuppliersCount * 150) + (this.selectedWeight * 2.5);
+        },
+        get selectedDuty() {
+            return this.selectedSubtotal * 0.025;
+        },
+        get selectedVat() {
+            return (this.selectedSubtotal + this.selectedShipping + this.selectedDuty) * 0.20;
+        },
+        get selectedTotal() {
+            return this.selectedSubtotal + this.selectedShipping + this.selectedDuty + this.selectedVat;
+        },
+        fmt(val) {
+            return Number(val || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+     }">
     <form action="{{ route('checkout.process') }}" method="POST">
         @csrf
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
             
-            <!-- Left 7 Cols: Address & Payment Info -->
-            <div class="lg:col-span-7 space-y-6">
+            <!-- Left 7 Cols: Select Products, Address & Payment Info -->
+            <div class="lg:col-span-7 space-y-5 lg:space-y-6">
+
+                <!-- SELECT ITEMS TO ORDER (Buy All or Choose Specific Items e.g. 5 of 10) -->
+                <div class="bg-white rounded-2xl lg:rounded-3xl border border-slate-200 p-4 sm:p-7 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base font-black text-slate-900 flex items-center">
+                                <i class="fa-solid fa-list-check text-brand-700 mr-2.5"></i>
+                                Select Products to Order (<span x-text="selected.length"></span>/<span x-text="items.length"></span>)
+                            </h2>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Unchecked items will remain safely in your procurement cart for later.</p>
+                        </div>
+                        <button type="button" @click="toggleAll()"
+                                class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-extrabold border border-brand-200 transition cursor-pointer">
+                            <span x-text="selected.length === items.length ? 'Deselect All' : 'Select All (' + items.length + ')'"></span>
+                        </button>
+                    </div>
+
+                    @error('selected_items')
+                        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+                            {{ $message }}
+                        </div>
+                    @enderror
+
+                    <div class="divide-y divide-slate-100 max-h-96 overflow-y-auto pr-1">
+                        @foreach($cartItems as $item)
+                            @php
+                                $unitPrice = $item->product->getEffectivePriceForQuantity($item->quantity);
+                                $tier = $item->product->getPricingTierForQuantity($item->quantity);
+                                $lineTotal = $unitPrice * $item->quantity;
+                            @endphp
+                            <label class="py-3 flex items-start sm:items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/70 px-2 rounded-xl transition">
+                                <div class="flex items-start sm:items-center space-x-3 min-w-0">
+                                    <input type="checkbox"
+                                           name="selected_items[]"
+                                           value="{{ $item->id }}"
+                                           x-model.number="selected"
+                                           class="mt-1 sm:mt-0 w-4 h-4 text-brand-700 rounded border-slate-300 focus:ring-brand-500 flex-shrink-0 cursor-pointer">
+                                    <img src="{{ $item->product->main_image }}" alt="{{ $item->product->name }}" class="w-12 h-12 rounded-xl object-cover bg-slate-100 border border-slate-200 flex-shrink-0">
+                                    <div class="min-w-0">
+                                        <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">{{ $item->product->name }}</p>
+                                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
+                                            <span>Qty: <strong class="text-slate-800">{{ $item->quantity }} {{ $item->product->unit }}</strong></span>
+                                            <span>•</span>
+                                            <span>£{{ number_format($unitPrice, 2) }}/unit</span>
+                                            <span class="px-1.5 py-0.2 rounded text-[9px] font-black uppercase {{ $tier === 'B2B' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                                                {{ $tier }} Rate
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="text-xs sm:text-sm font-black text-slate-900 flex-shrink-0">£{{ number_format($lineTotal, 2) }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
                 
                 <!-- Multi-Supplier Split Order Alert -->
-                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5 text-xs text-blue-900 flex items-start space-x-3">
+                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 sm:p-5 text-xs text-blue-900 flex items-start space-x-3">
                     <i class="fa-solid fa-code-fork text-blue-600 text-lg mt-0.5"></i>
                     <div>
                         <strong class="text-sm font-bold block mb-1">Automated Multi-Supplier Order Splitting</strong>
-                        <span>Your order contains items from {{ count($suppliers) }} different suppliers. Mart will issue 1 unified invoice to your company, while automatically creating separate Purchase Orders (POs) for each overseas factory.</span>
+                        <span>Your selected items span <strong x-text="selectedSuppliersCount"></strong> supplier(s). Mart will issue 1 unified invoice while automatically creating separate Purchase Orders (POs) for each factory.</span>
                     </div>
                 </div>
 
@@ -121,57 +215,64 @@
 
             </div>
 
-            <!-- Right 5 Cols: Items & Total Landed Cost -->
+            <!-- Right 5 Cols: Items & Live Dynamic Landed Cost -->
             <div class="lg:col-span-5 space-y-6">
-                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="bg-white rounded-2xl lg:rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4 lg:sticky lg:top-24">
                     <h2 class="text-base font-black text-slate-900 pb-3 border-b border-slate-100 flex items-center justify-between">
-                        <span>Order Summary</span>
-                        <span class="text-xs font-bold text-brand-700">{{ count($cartItems) }} Items</span>
+                        <span>Selected Order Summary</span>
+                        <span class="text-xs font-bold text-brand-700"><span x-text="selected.length"></span> Selected</span>
                     </h2>
 
-                    <!-- Items list -->
+                    <!-- Selected Items summary list -->
                     <div class="max-h-60 overflow-y-auto divide-y divide-slate-100 text-xs">
                         @foreach($cartItems as $item)
                             @php
                                 $price = $item->product->getEffectivePriceForQuantity($item->quantity);
+                                $tier = $item->product->getPricingTierForQuantity($item->quantity);
                             @endphp
-                            <div class="py-2.5 flex justify-between items-center">
-                                <div class="max-w-[200px]">
+                            <div x-show="selected.includes({{ $item->id }})" class="py-2.5 flex justify-between items-center gap-2">
+                                <div class="min-w-0">
                                     <strong class="text-slate-900 block truncate">{{ $item->product->name }}</strong>
-                                    <span class="text-slate-400 text-[11px]">Qty: {{ $item->quantity }} {{ $item->product->unit }}</span>
+                                    <span class="text-slate-400 text-[11px]">Qty: {{ $item->quantity }} {{ $item->product->unit }} • {{ $tier }}</span>
                                 </div>
-                                <span class="font-black text-slate-900">£{{ number_format($price * $item->quantity, 2) }}</span>
+                                <span class="font-black text-slate-900 flex-shrink-0">£{{ number_format($price * $item->quantity, 2) }}</span>
                             </div>
                         @endforeach
+                        <div x-show="selected.length === 0" class="py-6 text-center text-rose-600 font-bold">
+                            Please select at least 1 product to continue.
+                        </div>
                     </div>
 
                     <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
                         <div class="flex justify-between text-slate-600">
                             <span>Subtotal (FOB Goods)</span>
-                            <span class="font-bold text-slate-900">£{{ number_format($subtotal, 2) }}</span>
+                            <span class="font-bold text-slate-900">£<span x-text="fmt(selectedSubtotal)"></span></span>
                         </div>
                         <div class="flex justify-between text-slate-600">
                             <span>Consolidated Freight</span>
-                            <span class="font-bold text-slate-900">£{{ number_format($shipping, 2) }}</span>
+                            <span class="font-bold text-slate-900">£<span x-text="fmt(selectedShipping)"></span></span>
                         </div>
                         <div class="flex justify-between text-slate-600">
                             <span>Estimated Customs Duty</span>
-                            <span class="font-bold text-slate-900">£{{ number_format($duty, 2) }}</span>
+                            <span class="font-bold text-slate-900">£<span x-text="fmt(selectedDuty)"></span></span>
                         </div>
                         <div class="flex justify-between text-slate-600">
                             <span>UK Import VAT (20%)</span>
-                            <span class="font-bold text-slate-900">£{{ number_format($vat, 2) }}</span>
+                            <span class="font-bold text-slate-900">£<span x-text="fmt(selectedVat)"></span></span>
                         </div>
                     </div>
 
                     <div class="pt-3 border-t border-slate-200 flex justify-between items-baseline">
                         <span class="text-sm font-extrabold text-slate-900">Final Landed Total</span>
-                        <span class="text-2xl font-black text-brand-700">£{{ number_format($total, 2) }}</span>
+                        <span class="text-2xl font-black text-brand-700">£<span x-text="fmt(selectedTotal)"></span></span>
                     </div>
 
-                    <button type="submit" class="w-full py-4 bg-brand-700 hover:bg-brand-800 text-white font-black rounded-xl text-base transition shadow-lg shadow-brand-700/25 flex items-center justify-center space-x-2">
+                    <button type="submit"
+                            :disabled="selected.length === 0"
+                            :class="selected.length === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-brand-800'"
+                            class="w-full py-3.5 sm:py-4 bg-brand-700 text-white font-black rounded-xl text-sm sm:text-base transition shadow-lg shadow-brand-700/25 flex items-center justify-center space-x-2 cursor-pointer">
                         <i class="fa-solid fa-lock"></i>
-                        <span>Confirm Order & Authorize Escrow</span>
+                        <span>Order Selected (<span x-text="selected.length"></span>) &amp; Pay Escrow</span>
                     </button>
                 </div>
             </div>

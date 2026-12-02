@@ -88,15 +88,27 @@
                     @foreach($products as $product)
                         <div class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
                             <div>
-                                <div class="h-32 sm:h-40 rounded-xl bg-slate-100 overflow-hidden mb-2 sm:mb-3">
-                                    <img src="{{ $product->main_image }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                                <div class="relative h-32 sm:h-40 rounded-xl bg-slate-100 overflow-hidden mb-2 sm:mb-3">
+                                    <a href="{{ route('products.show', $product->slug) }}" class="block w-full h-full">
+                                        <img src="{{ $product->main_image }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                                    </a>
+                                    <div class="absolute top-2 right-2 z-10">
+                                        <x-wishlist-button :product-id="$product->id" />
+                                    </div>
                                 </div>
                                 <h3 class="font-bold text-slate-900 text-xs sm:text-sm line-clamp-2 mb-1.5 hover:text-brand-700 transition">
                                     <a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a>
                                 </h3>
-                                <div class="bg-slate-50 p-1.5 sm:p-2 rounded-xl border border-slate-100 flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5 mb-2.5 sm:mb-3">
-                                    <span class="font-black text-slate-900 text-xs sm:text-sm">£{{ number_format($product->base_price, 2) }}</span>
-                                    <span class="text-[10px] sm:text-[11px] text-slate-500">MOQ: {{ $product->moq }}</span>
+                                @php $b2bMin = $product->getB2bThreshold(); @endphp
+                                <div class="bg-slate-50 p-1.5 sm:p-2 rounded-xl border border-slate-100 space-y-1 mb-2.5 sm:mb-3">
+                                    <div class="flex items-center justify-between text-[10px] sm:text-xs">
+                                        <span class="font-extrabold text-emerald-700">B2B {{ $b2bMin }}+</span>
+                                        <span class="font-black text-slate-900">£{{ number_format($product->b2b_price, 2) }}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-[10px] sm:text-xs">
+                                        <span class="font-bold text-amber-700">B2C &lt;{{ $b2bMin }}</span>
+                                        <span class="font-extrabold text-slate-700">£{{ number_format($product->b2c_price, 2) }}</span>
+                                    </div>
                                 </div>
                             </div>
                             <a href="{{ route('products.show', $product->slug) }}" class="block text-center py-2 bg-brand-700 hover:bg-brand-800 text-white rounded-xl text-[11px] sm:text-xs font-bold transition">

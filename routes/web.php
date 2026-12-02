@@ -10,6 +10,7 @@ use App\Http\Controllers\RfqController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\LandedCostCalculatorController;
 use App\Http\Controllers\AuthController;
@@ -43,6 +44,8 @@ Route::get('/setup-users', [DatabaseSetupController::class, 'setupUsers'])->name
 Route::get('/reset-users', [DatabaseSetupController::class, 'setupUsers'])->name('setup.reset-users');
 Route::get('/seed-users', [DatabaseSetupController::class, 'setupUsers'])->name('setup.seed-users');
 Route::get('/setup-cities', [DatabaseSetupController::class, 'setupCities'])->name('setup.cities');
+Route::get('/setup-b2b-wishlist', [DatabaseSetupController::class, 'setupB2bWishlist'])->name('setup.b2b-wishlist');
+Route::get('/update-db', [DatabaseSetupController::class, 'setupB2bWishlist'])->name('setup.update-db');
 
 // ==========================================
 // 2. PUBLIC MARKETPLACE WEBSITE
@@ -83,6 +86,12 @@ Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
 Route::post('/cart/update/{id}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+
+// Wishlist
+Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+Route::post('/wishlist/move-to-cart/{id}', [WishlistController::class, 'moveToCart'])->name('wishlist.move-to-cart');
+Route::delete('/wishlist/remove/{id}', [WishlistController::class, 'remove'])->name('wishlist.remove');
 
 // ==========================================
 // 3. AUTHENTICATION & REGISTRATION

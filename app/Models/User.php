@@ -154,6 +154,16 @@ class User extends Authenticatable
         return $this->belongsToMany(Product::class, 'saved_products');
     }
 
+    public function wishlists()
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
+    public function wishlistProducts()
+    {
+        return $this->belongsToMany(Product::class, 'wishlists')->withTimestamps();
+    }
+
     public function favoriteSuppliers()
     {
         return $this->belongsToMany(User::class, 'favorite_suppliers', 'user_id', 'supplier_id');

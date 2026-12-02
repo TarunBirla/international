@@ -83,7 +83,8 @@
 <body class="bg-white text-slate-800 antialiased flex flex-col min-h-screen">
 
     @php
-        $cartCount = Auth::check() ? Auth::user()->cartItems()->count() : count(session('cart', []));
+        $cartCount = $globalCartCount ?? (Auth::check() ? Auth::user()->cartItems()->count() : count(session('cart', [])));
+        $wishlistCount = $globalWishlistCount ?? 0;
         $dashboardUrl = route('login');
         if (Auth::check()) {
             if (Auth::user()->isSuperAdmin() || Auth::user()->isAdmin()) {
@@ -129,7 +130,14 @@
                 </div>
 
                 <div class="flex items-center space-x-1.5 flex-shrink-0">
-                    
+                    <a href="{{ route('wishlist.index') }}"
+                       class="relative w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center active:scale-95 transition"
+                       aria-label="Wishlist">
+                        <i class="fa-solid fa-heart text-sm {{ $wishlistCount > 0 ? 'text-rose-500' : 'text-slate-600' }}"></i>
+                        <span class="js-wishlist-badge absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-rose-600 text-white font-bold text-[10px] rounded-full flex items-center justify-center shadow {{ $wishlistCount > 0 ? '' : 'hidden' }}">
+                            {{ $wishlistCount }}
+                        </span>
+                    </a>
 
                     <a href="{{ route('cart.index') }}"
                        class="relative w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center active:scale-95 transition"
@@ -231,6 +239,14 @@
                 <!-- Right Action Buttons -->
                 <div class="flex items-center space-x-2 sm:space-x-3">
                     
+                    <!-- Wishlist Link -->
+                    <a href="{{ route('wishlist.index') }}" class="relative p-2.5 text-slate-600 hover:text-rose-600 rounded-xl hover:bg-slate-50 transition" title="Saved Wishlist">
+                        <i class="fa-solid fa-heart text-lg {{ $wishlistCount > 0 ? 'text-rose-500' : '' }}"></i>
+                        <span class="js-wishlist-badge absolute top-1 right-1 w-5 h-5 bg-rose-600 text-white font-bold text-[10px] rounded-full flex items-center justify-center shadow {{ $wishlistCount > 0 ? '' : 'hidden' }}">
+                            {{ $wishlistCount }}
+                        </span>
+                    </a>
+
                     <!-- Cart Link -->
                     <a href="{{ route('cart.index') }}" class="relative p-2.5 text-slate-600 hover:text-brand-700 rounded-xl hover:bg-slate-50 transition" title="Procurement Cart">
                         <i class="fa-solid fa-cart-shopping text-lg"></i>
@@ -423,6 +439,13 @@
                         <a href="{{ route('suppliers.index') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold {{ request()->routeIs('suppliers.*') ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-50' }}">
                             <i class="fa-solid fa-industry w-4 text-center text-brand-600"></i>
                             <span>Verified Suppliers</span>
+                        </a>
+                        <a href="{{ route('wishlist.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold {{ request()->routeIs('wishlist.*') ? 'bg-rose-50 text-rose-600' : 'text-slate-700 hover:bg-slate-50' }}">
+                            <span class="flex items-center space-x-3">
+                                <i class="fa-solid fa-heart w-4 text-center text-rose-500"></i>
+                                <span>My Wishlist</span>
+                            </span>
+                            <span class="js-wishlist-badge px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold {{ $wishlistCount > 0 ? '' : 'hidden' }}">{{ $wishlistCount }}</span>
                         </a>
                         <button type="button" @click="mobileMenuOpen = false; window.openRfqModal()" class="w-full text-left flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-extrabold text-amber-700 bg-amber-50/70 border border-amber-200/70">
                             <i class="fa-solid fa-bolt w-4 text-center text-amber-500"></i>
@@ -716,6 +739,58 @@
 
     <!-- Global RFQ (Post Requirement) Modal Component -->
     <x-rfq-modal />
+
+    <script>
+        window.toggleWishlist = async function (productId, btn) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            try {
+                const res = await fetch("{{ route('wishlist.toggle') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({ product_id: productId })
+                });
+
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || 'Unable to update wishlist.');
+                }
+
+                // Update clicked button icon state
+                if (btn) {
+                    btn.dataset.wishlisted = data.added ? '1' : '0';
+                    const icon = btn.querySelector('i');
+                    if (icon) {
+                        icon.classList.toggle('fa-solid', data.added);
+                        icon.classList.toggle('fa-regular', !data.added);
+                        icon.classList.toggle('text-rose-500', data.added);
+                        icon.classList.toggle('text-slate-500', !data.added);
+                    }
+                }
+
+                // Update all wishlist count badges across header & drawer
+                document.querySelectorAll('.js-wishlist-badge').forEach(el => {
+                    el.textContent = data.count;
+                    el.classList.toggle('hidden', data.count <= 0);
+                });
+
+                window.dispatchEvent(new CustomEvent('notify', {
+                    detail: {
+                        message: data.message,
+                        type: data.added ? 'success' : 'info',
+                        title: data.added ? 'Saved to Wishlist' : 'Removed'
+                    }
+                }));
+            } catch (err) {
+                window.dispatchEvent(new CustomEvent('notify', {
+                    detail: { message: err.message || 'Wishlist error.', type: 'error', title: 'Error' }
+                }));
+            }
+        };
+    </script>
 
     @stack('scripts')
 </body>

@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
 use PDO;
 use Exception;
 
@@ -451,6 +453,111 @@ class DatabaseSetupController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Error: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * 1-Click Live DB Update Route:
+     * Visit /setup-b2b-wishlist (or /update-db) to safely add b2b_price, b2c_price, b2b_min_qty
+     * on products table, create wishlists & cart_items tables if missing, and backfill existing products.
+     */
+    public function setupB2bWishlist()
+    {
+        @set_time_limit(300);
+        @ini_set('memory_limit', '512M');
+
+        $actions = [];
+
+        try {
+            // 1. Add B2B / B2C pricing columns to products table safely
+            if (Schema::hasTable('products')) {
+                Schema::table('products', function (Blueprint $table) use (&$actions) {
+                    if (!Schema::hasColumn('products', 'b2b_price')) {
+                        $table->decimal('b2b_price', 12, 2)->nullable()->after('base_price');
+                        $actions[] = 'Added products.b2b_price column';
+                    }
+                    if (!Schema::hasColumn('products', 'b2c_price')) {
+                        $table->decimal('b2c_price', 12, 2)->nullable()->after('b2b_price');
+                        $actions[] = 'Added products.b2c_price column';
+                    }
+                    if (!Schema::hasColumn('products', 'b2b_min_qty')) {
+                        $table->integer('b2b_min_qty')->default(100)->after('b2c_price');
+                        $actions[] = 'Added products.b2b_min_qty column (default 100)';
+                    }
+                });
+
+                // Backfill products where b2b_price / b2c_price are null or 0
+                $updatedB2b = DB::table('products')
+                    ->where(function ($q) {
+                        $q->whereNull('b2b_price')->orWhere('b2b_price', '<=', 0);
+                    })
+                    ->update(['b2b_price' => DB::raw('base_price')]);
+
+                $updatedB2c = DB::table('products')
+                    ->where(function ($q) {
+                        $q->whereNull('b2c_price')->orWhere('b2c_price', '<=', 0);
+                    })
+                    ->update(['b2c_price' => DB::raw('ROUND(base_price * 1.25, 2)')]);
+
+                $updatedMinQty = DB::table('products')
+                    ->where(function ($q) {
+                        $q->whereNull('b2b_min_qty')->orWhere('b2b_min_qty', '<=', 0);
+                    })
+                    ->update(['b2b_min_qty' => 100]);
+
+                $actions[] = "Backfilled B2B price on {$updatedB2b} products, B2C price (+25%) on {$updatedB2c} products, min qty on {$updatedMinQty} products.";
+            }
+
+            // 2. Create wishlists table if missing
+            if (!Schema::hasTable('wishlists')) {
+                Schema::create('wishlists', function (Blueprint $table) {
+                    $table->id();
+                    $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+                    $table->foreignId('product_id')->constrained('products')->onDelete('cascade');
+                    $table->timestamps();
+                    $table->unique(['user_id', 'product_id']);
+                });
+                $actions[] = 'Created wishlists table';
+            } else {
+                $actions[] = 'wishlists table already exists';
+            }
+
+            // 3. Ensure cart_items table exists
+            if (!Schema::hasTable('cart_items')) {
+                Schema::create('cart_items', function (Blueprint $table) {
+                    $table->id();
+                    $table->foreignId('user_id')->nullable()->constrained('users')->onDelete('cascade');
+                    $table->string('session_id')->nullable();
+                    $table->foreignId('product_id')->constrained('products')->onDelete('cascade');
+                    $table->integer('quantity')->default(1);
+                    $table->decimal('unit_price', 12, 2);
+                    $table->timestamps();
+                });
+                $actions[] = 'Created cart_items table';
+            }
+
+            // 4. Sync Laravel migrations ledger safely
+            try {
+                Artisan::call('migrate', ['--force' => true]);
+                $actions[] = 'Laravel migrations synced.';
+            } catch (Exception $e) {
+                $actions[] = 'Migration sync note: ' . $e->getMessage();
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Database updated successfully for B2B/B2C Pricing, Wishlist, and Persistent Cart!',
+                'actions' => $actions,
+                'products_total' => Schema::hasTable('products') ? DB::table('products')->count() : 0,
+                'wishlists_count' => Schema::hasTable('wishlists') ? DB::table('wishlists')->count() : 0,
+                'cart_items_count' => Schema::hasTable('cart_items') ? DB::table('cart_items')->count() : 0,
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error updating database: ' . $e->getMessage(),
+                'actions' => $actions,
             ], 500);
         }
     }

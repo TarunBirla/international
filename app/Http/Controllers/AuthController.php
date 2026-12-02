@@ -5,8 +5,12 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use App\Models\User;
 use App\Models\Company;
+use App\Models\Product;
+use App\Models\CartItem;
+use App\Models\Wishlist;
 use Illuminate\Support\Str;
 
 class AuthController extends Controller
@@ -29,6 +33,8 @@ class AuthController extends Controller
         ]);
 
         $remember = $request->boolean('remember');
+        $guestCart = session()->get('cart', []);
+        $guestWishlist = session()->get('wishlist', []);
 
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
@@ -39,7 +45,10 @@ class AuthController extends Controller
                 return back()->withErrors(['email' => 'Your account has been suspended. Please contact Mart support.']);
             }
 
-            return $this->redirectBasedOnRole($user)->with('success', 'Welcome back, ' . $user->name . '!');
+            $this->syncGuestCartAndWishlist($user, $guestCart, $guestWishlist);
+
+            return redirect()->intended($this->getDashboardUrl($user))
+                ->with('success', 'Welcome back, ' . $user->name . '!');
         }
 
         return back()->withErrors([
@@ -96,9 +105,15 @@ class AuthController extends Controller
             'is_verified' => false,
         ]);
 
+        $guestCart = session()->get('cart', []);
+        $guestWishlist = session()->get('wishlist', []);
+
         Auth::login($user);
 
-        return $this->redirectBasedOnRole($user)->with('success', 'Welcome to Mart, ' . $user->name . '!');
+        $this->syncGuestCartAndWishlist($user, $guestCart, $guestWishlist);
+
+        return redirect()->intended($this->getDashboardUrl($user))
+            ->with('success', 'Welcome to Mart, ' . $user->name . '!');
     }
 
     public function logout(Request $request)
@@ -110,21 +125,66 @@ class AuthController extends Controller
         return redirect('/')->with('success', 'Logged out successfully.');
     }
 
+    /**
+     * Merge guest session cart & wishlist into database so items persist across logout/login
+     */
+    protected function syncGuestCartAndWishlist(User $user, array $guestCart, array $guestWishlist): void
+    {
+        if (!empty($guestCart) && Schema::hasTable('cart_items')) {
+            foreach ($guestCart as $pId => $data) {
+                $product = Product::find($pId);
+                if (!$product) {
+                    continue;
+                }
+
+                $qty = max(1, (int) ($data['quantity'] ?? 1));
+                $existing = CartItem::where('user_id', $user->id)
+                    ->where('product_id', $product->id)
+                    ->first();
+
+                if ($existing) {
+                    $existing->quantity += $qty;
+                    $existing->unit_price = $product->getEffectivePriceForQuantity($existing->quantity);
+                    $existing->save();
+                } else {
+                    CartItem::create([
+                        'user_id' => $user->id,
+                        'product_id' => $product->id,
+                        'quantity' => $qty,
+                        'unit_price' => $product->getEffectivePriceForQuantity($qty),
+                    ]);
+                }
+            }
+            session()->forget('cart');
+        }
+
+        if (!empty($guestWishlist) && Schema::hasTable('wishlists')) {
+            foreach ($guestWishlist as $pId) {
+                $productId = (int) $pId;
+                if (Product::where('id', $productId)->exists()) {
+                    Wishlist::firstOrCreate([
+                        'user_id' => $user->id,
+                        'product_id' => $productId,
+                    ]);
+                }
+            }
+            session()->forget('wishlist');
+        }
+    }
+
+    public function getDashboardUrl(User $user): string
+    {
+        return match ($user->role) {
+            'super_admin', 'admin' => route('admin.dashboard'),
+            'supplier' => route('supplier.dashboard'),
+            'logistics_partner' => route('logistics.dashboard'),
+            'customs_partner' => route('customs.dashboard'),
+            default => route('buyer.dashboard'),
+        };
+    }
+
     public function redirectBasedOnRole(User $user)
     {
-        switch ($user->role) {
-            case 'super_admin':
-            case 'admin':
-                return redirect()->route('admin.dashboard');
-            case 'supplier':
-                return redirect()->route('supplier.dashboard');
-            case 'logistics_partner':
-                return redirect()->route('logistics.dashboard');
-            case 'customs_partner':
-                return redirect()->route('customs.dashboard');
-            case 'buyer':
-            default:
-                return redirect()->route('buyer.dashboard');
-        }
+        return redirect($this->getDashboardUrl($user));
     }
 }

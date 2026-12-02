@@ -140,9 +140,24 @@
                         <span>Orders</span>
                     </a>
                     <a href="{{ route('cart.index') }}" 
-                       class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('cart.*') ? 'bg-sky-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
-                        <i class="fa-solid fa-cart-shopping w-4 text-center {{ request()->routeIs('cart.*') ? 'text-sky-600' : 'text-slate-400' }}"></i>
-                        <span>Cart</span>
+                       class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('cart.*') ? 'bg-sky-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                        <span class="flex items-center space-x-3">
+                            <i class="fa-solid fa-cart-shopping w-4 text-center {{ request()->routeIs('cart.*') ? 'text-sky-600' : 'text-slate-400' }}"></i>
+                            <span>Cart</span>
+                        </span>
+                        @if(($globalCartCount ?? 0) > 0)
+                            <span class="px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-extrabold">{{ $globalCartCount }}</span>
+                        @endif
+                    </a>
+                    <a href="{{ route('wishlist.index') }}" 
+                       class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('wishlist.*') ? 'bg-rose-50 text-rose-600 shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                        <span class="flex items-center space-x-3">
+                            <i class="fa-solid fa-heart w-4 text-center {{ request()->routeIs('wishlist.*') ? 'text-rose-500' : 'text-slate-400' }}"></i>
+                            <span>Wishlist</span>
+                        </span>
+                        @if(($globalWishlistCount ?? 0) > 0)
+                            <span class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">{{ $globalWishlistCount }}</span>
+                        @endif
                     </a>
                     <a href="{{ route('calculator.index') }}" 
                        class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition">
@@ -222,8 +237,18 @@
                     <span>+ Post Requests</span>
                 </a>
                 
+                <a href="{{ route('wishlist.index') }}" title="My Wishlist" class="p-2 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-slate-100 transition relative">
+                    <i class="fa-solid fa-heart text-base {{ ($globalWishlistCount ?? 0) > 0 ? 'text-rose-500' : '' }}"></i>
+                    @if(($globalWishlistCount ?? 0) > 0)
+                        <span class="absolute top-0.5 right-0.5 w-4 h-4 bg-rose-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center">{{ $globalWishlistCount }}</span>
+                    @endif
+                </a>
+
                 <a href="{{ route('cart.index') }}" title="Procurement Cart" class="p-2 text-slate-500 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition relative">
                     <i class="fa-solid fa-cart-shopping text-base"></i>
+                    @if(($globalCartCount ?? 0) > 0)
+                        <span class="absolute top-0.5 right-0.5 w-4 h-4 bg-sky-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center">{{ $globalCartCount }}</span>
+                    @endif
                 </a>
 
                 <a href="{{ route('home') }}" target="_blank" title="Go to storefront" class="p-2 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition">

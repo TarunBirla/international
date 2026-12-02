@@ -40,13 +40,20 @@
                     @foreach($cartItems as $item)
                         @php
                             $effectivePrice = $item->product->getEffectivePriceForQuantity($item->quantity);
+                            $pricingTier = $item->product->getPricingTierForQuantity($item->quantity);
+                            $b2bMin = $item->product->getB2bThreshold();
                             $lineTotal = $effectivePrice * $item->quantity;
                         @endphp
                         <div class="py-5 first:pt-0 last:pb-0 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div class="flex items-center space-x-4">
                                 <img src="{{ $item->product->main_image }}" class="w-20 h-20 rounded-2xl object-cover bg-slate-100 flex-shrink-0" alt="{{ $item->product->name }}">
                                 <div>
-                                    <span class="text-[10px] font-mono font-bold text-slate-400 block mb-0.5">HS: {{ $item->product->hs_code }}</span>
+                                    <div class="flex items-center space-x-2 mb-0.5">
+                                        <span class="text-[10px] font-mono font-bold text-slate-400">HS: {{ $item->product->hs_code }}</span>
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase {{ $pricingTier === 'B2B' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                                            {{ $pricingTier }} Price Applied
+                                        </span>
+                                    </div>
                                     <h3 class="text-sm font-bold text-slate-900 leading-snug hover:text-brand-700 transition">
                                         <a href="{{ route('products.show', $item->product->slug) }}">{{ $item->product->name }}</a>
                                     </h3>
@@ -56,16 +63,21 @@
                                     </div>
                                     <div class="text-xs text-slate-700 font-bold mt-1">
                                         £{{ number_format($effectivePrice, 2) }} / {{ $item->product->unit }}
+                                        @if($pricingTier === 'B2C')
+                                            <span class="text-[11px] font-semibold text-emerald-700 ml-1.5">
+                                                (Buy {{ $b2bMin }}+ for £{{ number_format($item->product->b2b_price, 2) }} B2B rate)
+                                            </span>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto space-x-6">
+                            <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto space-x-4 sm:space-x-6">
                                 <!-- Quantity Update Form -->
                                 <form action="{{ route('cart.update', $item->id) }}" method="POST" class="flex items-center space-x-1.5">
                                     @csrf
-                                    <input type="number" name="quantity" value="{{ $item->quantity }}" min="{{ $item->product->moq }}" class="w-16 px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-center">
-                                    <button type="submit" class="p-1.5 text-slate-400 hover:text-brand-700 transition" title="Update Quantity">
+                                    <input type="number" name="quantity" value="{{ $item->quantity }}" min="1" class="w-20 px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-center">
+                                    <button type="submit" class="p-1.5 text-slate-500 hover:text-brand-700 transition cursor-pointer" title="Update Quantity">
                                         <i class="fa-solid fa-arrows-rotate text-xs"></i>
                                     </button>
                                 </form>

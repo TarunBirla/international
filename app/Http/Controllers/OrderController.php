@@ -18,9 +18,12 @@ class OrderController extends Controller
     /**
      * Show Checkout Form
      */
-    public function checkout()
+    public function checkout(Request $request)
     {
-        $cartItems = CartItem::where('user_id', Auth::id())->with(['product.company', 'product.supplier'])->get();
+        $cartItems = CartItem::where('user_id', Auth::id())
+            ->whereHas('product')
+            ->with(['product.company', 'product.supplier'])
+            ->get();
 
         if ($cartItems->isEmpty()) {
             return redirect()->route('cart.index')->with('error', 'Your procurement cart is empty.');
@@ -29,12 +32,32 @@ class OrderController extends Controller
         $subtotal = 0;
         $totalWeight = 0;
         $suppliers = [];
+        $checkoutItemsJson = [];
 
         foreach ($cartItems as $item) {
             $unitPrice = $item->product->getEffectivePriceForQuantity($item->quantity);
-            $subtotal += $unitPrice * $item->quantity;
-            $totalWeight += ($item->product->weight_kg ?? 1) * $item->quantity;
+            $lineTotal = $unitPrice * $item->quantity;
+            $weight = (float) ($item->product->weight_kg ?? 1) * $item->quantity;
+            $subtotal += $lineTotal;
+            $totalWeight += $weight;
             $suppliers[$item->product->supplier_id] = $item->product->supplier;
+
+            $checkoutItemsJson[] = [
+                'id' => (int) $item->id,
+                'supplier_id' => (int) $item->product->supplier_id,
+                'line_total' => round($lineTotal, 2),
+                'weight' => round($weight, 2),
+            ];
+        }
+
+        // Optional pre-selected subset passed from Cart (?selected=1,2,3)
+        $preselectedIds = $cartItems->pluck('id')->map(fn ($id) => (int) $id)->values()->toArray();
+        if ($request->filled('selected')) {
+            $requested = array_filter(array_map('intval', explode(',', (string) $request->query('selected'))));
+            $validRequested = array_values(array_intersect($preselectedIds, $requested));
+            if (!empty($validRequested)) {
+                $preselectedIds = $validRequested;
+            }
         }
 
         $shipping = count($suppliers) * 150 + ($totalWeight * 2.5);
@@ -44,11 +67,23 @@ class OrderController extends Controller
 
         $user = Auth::user();
 
-        return view('orders.checkout', compact('cartItems', 'subtotal', 'totalWeight', 'suppliers', 'shipping', 'duty', 'vat', 'total', 'user'));
+        return view('orders.checkout', compact(
+            'cartItems',
+            'subtotal',
+            'totalWeight',
+            'suppliers',
+            'shipping',
+            'duty',
+            'vat',
+            'total',
+            'user',
+            'checkoutItemsJson',
+            'preselectedIds'
+        ));
     }
 
     /**
-     * Process Checkout & Multi-Supplier Split Order Generation
+     * Process Checkout & Multi-Supplier Split Order Generation (Supports Selective Items)
      */
     public function processCheckout(Request $request)
     {
@@ -63,11 +98,23 @@ class OrderController extends Controller
             'contact_phone' => 'required|string|max:50',
             'payment_method' => 'required|in:stripe,bank_transfer,letter_of_credit',
             'notes' => 'nullable|string',
+            'selected_items' => 'required|array|min:1',
+            'selected_items.*' => 'integer',
+        ], [
+            'selected_items.required' => 'Please select at least 1 product to place your order.',
+            'selected_items.min' => 'Please select at least 1 product to place your order.',
         ]);
 
-        $cartItems = CartItem::where('user_id', Auth::id())->with(['product.company', 'product.supplier'])->get();
+        $selectedIds = array_map('intval', $validated['selected_items']);
+
+        $cartItems = CartItem::where('user_id', Auth::id())
+            ->whereIn('id', $selectedIds)
+            ->whereHas('product')
+            ->with(['product.company', 'product.supplier'])
+            ->get();
+
         if ($cartItems->isEmpty()) {
-            return redirect()->route('cart.index');
+            return redirect()->route('checkout')->with('error', 'No valid selected products found in your cart.');
         }
 
         $subtotal = 0;
@@ -204,8 +251,10 @@ class OrderController extends Controller
             'occurred_at' => now()->addMinutes(2),
         ]);
 
-        // 6. Clear user cart
-        CartItem::where('user_id', Auth::id())->delete();
+        // 6. Remove ONLY the ordered items from user's cart (unselected items remain saved!)
+        CartItem::where('user_id', Auth::id())
+            ->whereIn('id', $cartItems->pluck('id'))
+            ->delete();
 
         return redirect()->route('orders.show', $order->id)->with('success', "Order {$orderNumber} confirmed! Multi-supplier purchase orders and shipment tracking have been initiated.");
     }

@@ -55,7 +55,7 @@ class CartController extends Controller
             return back()->with('error', 'This product requires a quotation or enquiry and cannot be added directly to cart.');
         }
 
-        $qty = max($validated['quantity'], $product->moq);
+        $qty = max(1, (int) $validated['quantity']);
         $unitPrice = $product->getEffectivePriceForQuantity($qty);
 
         if (Auth::check()) {
@@ -90,7 +90,8 @@ class CartController extends Controller
             session()->put('cart', $cart);
         }
 
-        return redirect()->route('cart.index')->with('success', "{$product->name} added to your procurement cart.");
+        $tier = $product->getPricingTierForQuantity($qty);
+        return redirect()->route('cart.index')->with('success', "{$product->name} added to cart at {$tier} rate.");
     }
 
     public function update(Request $request, $id)
@@ -99,20 +100,26 @@ class CartController extends Controller
             'quantity' => 'required|integer|min:1',
         ]);
 
+        $qty = max(1, (int) $validated['quantity']);
+
         if (Auth::check()) {
-            $cartItem = CartItem::where('user_id', Auth::id())->where('id', $id)->firstOrFail();
-            $cartItem->quantity = max($validated['quantity'], $cartItem->product->moq);
+            $cartItem = CartItem::where('user_id', Auth::id())->where('id', $id)->with('product')->firstOrFail();
+            $cartItem->quantity = $qty;
             $cartItem->unit_price = $cartItem->product->getEffectivePriceForQuantity($cartItem->quantity);
             $cartItem->save();
         } else {
             $cart = session()->get('cart', []);
             if (isset($cart[$id])) {
-                $cart[$id]['quantity'] = $validated['quantity'];
+                $product = Product::find($id);
+                $cart[$id]['quantity'] = $qty;
+                if ($product) {
+                    $cart[$id]['unit_price'] = $product->getEffectivePriceForQuantity($qty);
+                }
                 session()->put('cart', $cart);
             }
         }
 
-        return back()->with('success', 'Cart updated successfully.');
+        return back()->with('success', 'Cart quantity and B2B/B2C price updated.');
     }
 
     public function remove(Request $request, $id)
@@ -131,7 +138,10 @@ class CartController extends Controller
     protected function getCartItems(Request $request)
     {
         if (Auth::check()) {
-            return CartItem::where('user_id', Auth::id())->with(['product.company', 'product.supplier'])->get();
+            return CartItem::where('user_id', Auth::id())
+                ->whereHas('product')
+                ->with(['product.company', 'product.supplier'])
+                ->get();
         }
 
         $sessionCart = session()->get('cart', []);
