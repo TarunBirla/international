@@ -229,22 +229,20 @@
                                         <span class="hidden sm:inline">By </span><strong class="text-slate-700">{{ $product->company->company_name ?? 'Industrial Supplier' }}</strong>
                                     </div>
 
-                                    @php $b2bMin = $product->getB2bThreshold(); @endphp
                                     <div class="bg-slate-50 p-2 sm:p-2.5 rounded-xl border border-slate-100 mb-2 sm:mb-3">
-                                        @if($product->price_on_request)
-                                            <span class="text-[11px] sm:text-xs font-extrabold text-amber-600">Price on Request</span>
-                                        @else
-                                            <div class="space-y-1">
-                                                <div class="flex items-center justify-between gap-1">
-                                                    <span class="text-[9px] sm:text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded">B2B {{ $b2bMin }}+</span>
-                                                    <span class="text-xs sm:text-sm font-black text-slate-900">£{{ number_format($product->b2b_price, 2) }}</span>
-                                                </div>
-                                                <div class="flex items-center justify-between gap-1">
-                                                    <span class="text-[9px] sm:text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.2 rounded">B2C &lt;{{ $b2bMin }}</span>
-                                                    <span class="text-[11px] sm:text-xs font-extrabold text-slate-700">£{{ number_format($product->b2c_price, 2) }}</span>
-                                                </div>
+                                        <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-1">
+                                            <div>
+                                                @if($product->price_on_request)
+                                                    <span class="text-[11px] sm:text-xs font-extrabold text-amber-600">Price on Request</span>
+                                                @else
+                                                    <span class="text-xs sm:text-base font-black text-slate-900">£{{ number_format($product->b2b_price, 2) }}</span>
+                                                    <span class="text-[9px] sm:text-[10px] text-slate-500">/ {{ $product->unit }}</span>
+                                                @endif
                                             </div>
-                                        @endif
+                                            <div class="text-[9px] sm:text-[11px] font-semibold text-slate-500">
+                                                MOQ: <span class="text-slate-900 font-bold">{{ $product->moq }}</span>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -255,15 +253,22 @@
                                 </a>
 
                                 @if($product->direct_purchase_enabled && !$product->price_on_request)
-                                    <form action="{{ route('cart.add') }}" method="POST">
-                                        @csrf
-                                        <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                        <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" class="w-full text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white transition flex items-center justify-center space-x-1 cursor-pointer">
+                                    @auth
+                                        <form action="{{ route('cart.add') }}" method="POST">
+                                            @csrf
+                                            <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                            <input type="hidden" name="quantity" value="{{ $product->moq }}">
+                                            <button type="submit" class="w-full text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white transition flex items-center justify-center space-x-1 cursor-pointer">
+                                                <i class="fa-solid fa-cart-plus text-[9px] sm:text-[10px]"></i>
+                                                <span>Buy</span>
+                                            </button>
+                                        </form>
+                                    @else
+                                        <a href="{{ route('login') }}" class="w-full text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white transition flex items-center justify-center space-x-1">
                                             <i class="fa-solid fa-cart-plus text-[9px] sm:text-[10px]"></i>
                                             <span>Buy</span>
-                                        </button>
-                                    </form>
+                                        </a>
+                                    @endauth
                                 @else
                                     <button type="button" 
                                             onclick="window.openRfqModal('{{ addslashes($product->name) }}')" 

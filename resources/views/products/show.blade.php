@@ -124,22 +124,8 @@
         <!-- Right 5 Cols: Pricing, Purchasing & Supplier Profile -->
         <div class="lg:col-span-5 space-y-6">
             
-            <!-- Price & Order Card (Interactive B2B vs B2C Tier Selector) -->
-            @php
-                $b2bMin = $product->getB2bThreshold();
-                $b2bPrice = $product->b2b_price;
-                $b2cPrice = $product->b2c_price;
-            @endphp
-            <div class="bg-white rounded-2xl lg:rounded-3xl border border-slate-200 p-5 lg:p-7 shadow-sm"
-                 x-data="{
-                    qty: 1,
-                    threshold: {{ $b2bMin }},
-                    b2b: {{ $b2bPrice }},
-                    b2c: {{ $b2cPrice }},
-                    get isB2b() { return Number(this.qty) >= this.threshold; },
-                    get activeUnitPrice() { return this.isB2b ? this.b2b : this.b2c; },
-                    get lineTotal() { return (this.activeUnitPrice * Math.max(1, Number(this.qty || 1))).toFixed(2); }
-                 }">
+            <!-- Price & Order Card -->
+            <div class="bg-white rounded-2xl lg:rounded-3xl border border-slate-200 p-5 lg:p-7 shadow-sm">
                 <div class="flex items-start justify-between gap-3 mb-3">
                     <h1 class="text-xl lg:text-2xl font-black text-slate-900 leading-snug">
                         {{ $product->name }}
@@ -149,69 +135,50 @@
                     </div>
                 </div>
 
-                @if($product->price_on_request)
-                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 mb-6">
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 mb-6">
+                    <span class="text-xs font-semibold text-slate-500 block mb-1">Price per {{ $product->unit }}</span>
+                    @if($product->price_on_request)
                         <span class="text-2xl font-black text-amber-600">Price On Request</span>
                         <p class="text-xs text-slate-500 mt-1">Requires custom specifications or volume quote.</p>
-                    </div>
-                @else
-                    <!-- Dual B2B & B2C Pricing Cards -->
-                    <div class="grid grid-cols-2 gap-2.5 mb-4">
-                        <button type="button" @click="qty = 1"
-                                :class="!isB2b ? 'border-amber-500 bg-amber-50/70 ring-2 ring-amber-200' : 'border-slate-200 bg-slate-50'"
-                                class="p-3 rounded-2xl border text-left transition cursor-pointer">
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 block">B2C Price (&lt; {{ $b2bMin }} {{ $product->unit }})</span>
-                            <span class="text-lg lg:text-xl font-black text-slate-900 block mt-0.5">£{{ number_format($b2cPrice, 2) }}</span>
-                            <span class="text-[10px] text-slate-500 font-semibold">per {{ $product->unit }}</span>
-                        </button>
-
-                        <button type="button" @click="qty = threshold"
-                                :class="isB2b ? 'border-emerald-500 bg-emerald-50/70 ring-2 ring-emerald-200' : 'border-slate-200 bg-slate-50'"
-                                class="p-3 rounded-2xl border text-left transition cursor-pointer">
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block">B2B Bulk ({{ $b2bMin }}+ {{ $product->unit }})</span>
-                            <span class="text-lg lg:text-xl font-black text-emerald-700 block mt-0.5">£{{ number_format($b2bPrice, 2) }}</span>
-                            <span class="text-[10px] text-emerald-600 font-bold">Best Bulk Rate</span>
-                        </button>
-                    </div>
-
-                    <!-- Live Active Rate Summary -->
-                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 mb-5 flex items-center justify-between text-xs">
-                        <div>
-                            <span class="text-slate-500 font-semibold block">Applied Tier:</span>
-                            <strong :class="isB2b ? 'text-emerald-700' : 'text-amber-700'" x-text="isB2b ? 'B2B Bulk Price (' + threshold + '+ qty)' : 'B2C Retail Price (< ' + threshold + ' qty)'"></strong>
+                    @else
+                        <div class="flex items-baseline space-x-2">
+                            <span class="text-3xl font-black text-slate-900">£{{ number_format($product->b2b_price, 2) }}</span>
+                            <span class="text-xs font-semibold text-slate-500">Ex-Works / FOB</span>
                         </div>
-                        <div class="text-right">
-                            <span class="text-slate-500 font-semibold block">Estimated Total:</span>
-                            <strong class="text-base font-black text-slate-900">£<span x-text="lineTotal"></span></strong>
-                        </div>
+                    @endif
+
+                    <div class="mt-3 pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-700 font-semibold">
+                        <span>Minimum Order (MOQ):</span>
+                        <strong class="text-slate-900 font-bold">{{ $product->moq }} {{ $product->unit }}</strong>
                     </div>
-                @endif
+                </div>
 
                 <!-- Add to Cart or Request Quotation Action -->
                 @if($product->direct_purchase_enabled && !$product->price_on_request)
-                    <form action="{{ route('cart.add') }}" method="POST" class="space-y-4 mb-4">
-                        @csrf
-                        <input type="hidden" name="product_id" value="{{ $product->id }}">
-                        
-                        <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="block text-xs font-bold text-slate-700">Purchase Quantity</label>
-                                <div class="flex items-center space-x-1.5">
-                                    <button type="button" @click="qty = 1" class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold cursor-pointer">1 (B2C)</button>
-                                    <button type="button" @click="qty = threshold" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold cursor-pointer">{{ $b2bMin }} (B2B)</button>
+                    @auth
+                        <form action="{{ route('cart.add') }}" method="POST" class="space-y-4 mb-4">
+                            @csrf
+                            <input type="hidden" name="product_id" value="{{ $product->id }}">
+                            
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Purchase Quantity</label>
+                                <div class="flex items-center space-x-2">
+                                    <input type="number" name="quantity" value="{{ $product->moq }}" min="1" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                    <span class="text-xs font-bold text-slate-500 uppercase">{{ $product->unit }}</span>
                                 </div>
                             </div>
-                            <div class="flex items-center space-x-2">
-                                <input type="number" name="quantity" x-model.number="qty" min="1" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                                <span class="text-xs font-bold text-slate-500 uppercase">{{ $product->unit }}</span>
-                            </div>
-                        </div>
 
-                        <button type="submit" class="w-full py-3.5 bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl text-sm transition shadow-md shadow-brand-700/20 flex items-center justify-center space-x-2 cursor-pointer">
-                            <i class="fa-solid fa-cart-shopping"></i>
-                            <span>Add to Cart (<span x-text="isB2b ? 'B2B' : 'B2C'"></span> Rate)</span>
-                        </button>
-                    </form>
+                            <button type="submit" class="w-full py-3.5 bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl text-sm transition shadow-md shadow-brand-700/20 flex items-center justify-center space-x-2 cursor-pointer">
+                                <i class="fa-solid fa-cart-shopping"></i>
+                                <span>Add to Procurement Cart</span>
+                            </button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="w-full py-3.5 bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl text-sm transition shadow-md shadow-brand-700/20 flex items-center justify-center space-x-2 mb-4">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Sign In to Add to Cart</span>
+                        </a>
+                    @endauth
                 @endif
 
                 <a href="#enquiry" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm transition shadow-md shadow-amber-500/20 flex items-center justify-center space-x-2 mb-3">
@@ -359,9 +326,9 @@
             @if($product->price_on_request)
                 <span class="text-xs font-black text-amber-600 block leading-tight">Price on Request</span>
             @else
-                <span class="text-xs font-black text-emerald-700 block leading-tight">B2B: £{{ number_format($product->b2b_price, 2) }} <span class="text-[10px] font-semibold text-slate-400">({{ $product->getB2bThreshold() }}+)</span></span>
-                <span class="text-[11px] font-extrabold text-amber-700 block leading-tight">B2C: £{{ number_format($product->b2c_price, 2) }} <span class="text-[10px] font-semibold text-slate-400">(&lt;{{ $product->getB2bThreshold() }})</span></span>
+                <span class="text-base font-black text-slate-900 block leading-tight">£{{ number_format($product->b2b_price, 2) }}</span>
             @endif
+            <span class="text-[10px] font-semibold text-slate-500 block">MOQ: {{ $product->moq }} {{ $product->unit }}</span>
         </div>
 
         <div class="flex items-center space-x-1.5 flex-shrink-0">
@@ -372,15 +339,22 @@
                 Get Price
             </button>
             @if($product->direct_purchase_enabled && !$product->price_on_request)
-                <form action="{{ route('cart.add') }}" method="POST">
-                    @csrf
-                    <input type="hidden" name="product_id" value="{{ $product->id }}">
-                    <input type="hidden" name="quantity" value="1">
-                    <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-xs shadow-sm active:scale-95 transition flex items-center space-x-1">
+                @auth
+                    <form action="{{ route('cart.add') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                        <input type="hidden" name="quantity" value="{{ $product->moq }}">
+                        <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-xs shadow-sm active:scale-95 transition flex items-center space-x-1">
+                            <i class="fa-solid fa-cart-plus text-[11px]"></i>
+                            <span>Buy</span>
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="px-3.5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-xs shadow-sm active:scale-95 transition flex items-center space-x-1">
                         <i class="fa-solid fa-cart-plus text-[11px]"></i>
                         <span>Buy</span>
-                    </button>
-                </form>
+                    </a>
+                @endauth
             @else
                 <a href="#enquiry" class="px-3.5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-xs shadow-sm active:scale-95 transition">
                     Enquire

@@ -370,16 +370,16 @@
                                 <span class="hidden sm:inline">Seller: </span><strong class="text-slate-700">{{ $product->company->company_name ?? 'Verified Seller' }}</strong>
                             </div>
 
-                            <!-- Dual B2B / B2C Pricing -->
-                            @php $b2bMin = $product->getB2bThreshold(); @endphp
-                            <div class="bg-slate-50 p-1.5 lg:p-2 rounded-xl border border-slate-100 mb-1.5 lg:mb-2 space-y-1">
-                                <div class="flex items-center justify-between gap-1">
-                                    <span class="text-[9px] sm:text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.2 rounded">B2B {{ $b2bMin }}+</span>
-                                    <span class="text-xs sm:text-sm font-black text-slate-900">£{{ number_format($product->b2b_price, 2) }}</span>
-                                </div>
-                                <div class="flex items-center justify-between gap-1">
-                                    <span class="text-[9px] sm:text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/70 px-1.5 py-0.2 rounded">B2C &lt;{{ $b2bMin }}</span>
-                                    <span class="text-[11px] sm:text-xs font-extrabold text-slate-700">£{{ number_format($product->b2c_price, 2) }}</span>
+                            <!-- Price / MOQ (B2B Price Only) -->
+                            <div class="bg-slate-50 p-1.5 lg:p-2 rounded-xl border border-slate-100 mb-1.5 lg:mb-2">
+                                <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-1">
+                                    <div>
+                                        <span class="text-xs sm:text-base font-black text-slate-900">£{{ number_format($product->b2b_price, 2) }}</span>
+                                        <span class="text-[9px] sm:text-[10px] text-slate-500">/ {{ $product->unit }}</span>
+                                    </div>
+                                    <div class="text-[9px] sm:text-[10px] font-semibold text-slate-500">
+                                        MOQ: <strong class="text-slate-800">{{ $product->moq }}</strong>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -391,18 +391,25 @@
                             Details
                         </a>
 
-                        <!-- GET BEST PRICE BUTTON (Opens RFQ Modal with Auto-Fill) -->
+                        <!-- GET BEST PRICE / BUY BUTTON -->
                         @if($product->direct_purchase_enabled && !$product->price_on_request)
-                                    <form action="{{ route('cart.add') }}" method="POST">
-                                        @csrf
-                                        <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                        <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" class="w-full text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white active:scale-95 transition flex items-center justify-center space-x-1 cursor-pointer">
-                                            <i class="fa-solid fa-cart-plus text-[9px] sm:text-[10px]"></i>
-                                            <span>Buy</span>
-                                        </button>
-                                    </form>
-                                @else
+                            @auth
+                                <form action="{{ route('cart.add') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                    <input type="hidden" name="quantity" value="{{ $product->moq }}">
+                                    <button type="submit" class="w-full text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white active:scale-95 transition flex items-center justify-center space-x-1 cursor-pointer">
+                                        <i class="fa-solid fa-cart-plus text-[9px] sm:text-[10px]"></i>
+                                        <span>Buy</span>
+                                    </button>
+                                </form>
+                            @else
+                                <a href="{{ route('login') }}" class="w-full text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white active:scale-95 transition flex items-center justify-center space-x-1">
+                                    <i class="fa-solid fa-cart-plus text-[9px] sm:text-[10px]"></i>
+                                    <span>Buy</span>
+                                </a>
+                            @endauth
+                        @else
                                     <button type="button" 
                                             onclick="window.openRfqModal('{{ addslashes($product->name) }}')" 
                                             class="text-center py-1.5 sm:py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white active:scale-95 transition cursor-pointer">

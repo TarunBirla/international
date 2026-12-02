@@ -47,6 +47,11 @@ class AuthController extends Controller
 
             $this->syncGuestCartAndWishlist($user, $guestCart, $guestWishlist);
 
+            $intended = session()->get('url.intended', '');
+            if (str_contains($intended, '/cart/add') || str_contains($intended, '/wishlist/toggle')) {
+                session()->forget('url.intended');
+            }
+
             return redirect()->intended($this->getDashboardUrl($user))
                 ->with('success', 'Welcome back, ' . $user->name . '!');
         }

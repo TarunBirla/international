@@ -82,16 +82,9 @@
                                 <a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a>
                             </h3>
                             <span class="text-[11px] sm:text-xs text-slate-500 block mb-2 sm:mb-3 line-clamp-1">{{ $product->company->company_name ?? 'Supplier' }}</span>
-                            @php $b2bMin = $product->getB2bThreshold(); @endphp
-                            <div class="bg-slate-50 p-2 sm:p-2.5 rounded-xl border border-slate-100 space-y-1">
-                                <div class="flex items-center justify-between text-[10px] sm:text-xs">
-                                    <span class="font-extrabold text-emerald-700">B2B ({{ $b2bMin }}+)</span>
-                                    <span class="font-black text-slate-900">£{{ number_format($product->b2b_price, 2) }}</span>
-                                </div>
-                                <div class="flex items-center justify-between text-[10px] sm:text-xs">
-                                    <span class="font-bold text-amber-700">B2C (&lt;{{ $b2bMin }})</span>
-                                    <span class="font-extrabold text-slate-700">£{{ number_format($product->b2c_price, 2) }}</span>
-                                </div>
+                            <div class="bg-slate-50 p-2 sm:p-2.5 rounded-xl border border-slate-100 flex items-baseline justify-between">
+                                <span class="font-black text-slate-900 text-xs sm:text-base">£{{ number_format($product->b2b_price, 2) }}</span>
+                                <span class="text-[10px] sm:text-xs text-slate-500">MOQ: {{ $product->moq }}</span>
                             </div>
                         </div>
                     </div>

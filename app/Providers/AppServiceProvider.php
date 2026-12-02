@@ -36,12 +36,9 @@ class AppServiceProvider extends ServiceProvider
                 $view->with('globalCategories', app('global_categories_cache'));
 
                 if (!app()->bound('global_wishlist_ids_cache')) {
-                    $wIds = [];
-                    if (Auth::check() && Schema::hasTable('wishlists')) {
-                        $wIds = Wishlist::where('user_id', Auth::id())->pluck('product_id')->map(fn ($id) => (int) $id)->toArray();
-                    } else {
-                        $wIds = array_values(array_unique(array_map('intval', session()->get('wishlist', []))));
-                    }
+                    $wIds = (Auth::check() && Schema::hasTable('wishlists'))
+                        ? Wishlist::where('user_id', Auth::id())->pluck('product_id')->map(fn ($id) => (int) $id)->toArray()
+                        : [];
                     app()->instance('global_wishlist_ids_cache', $wIds);
                 }
                 $wishlistIds = app('global_wishlist_ids_cache');
@@ -51,7 +48,7 @@ class AppServiceProvider extends ServiceProvider
                 if (!app()->bound('global_cart_count_cache')) {
                     $cCount = (Auth::check() && Schema::hasTable('cart_items'))
                         ? CartItem::where('user_id', Auth::id())->whereHas('product')->count()
-                        : count(session()->get('cart', []));
+                        : 0;
                     app()->instance('global_cart_count_cache', $cCount);
                 }
                 $view->with('globalCartCount', app('global_cart_count_cache'));

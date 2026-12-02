@@ -754,6 +754,11 @@
                     body: JSON.stringify({ product_id: productId })
                 });
 
+                if (res.status === 401) {
+                    window.location.href = "{{ route('login') }}";
+                    return;
+                }
+
                 const data = await res.json();
                 if (!res.ok || !data.success) {
                     throw new Error(data.message || 'Unable to update wishlist.');

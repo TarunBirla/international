@@ -94,7 +94,6 @@
                         @foreach($cartItems as $item)
                             @php
                                 $unitPrice = $item->product->getEffectivePriceForQuantity($item->quantity);
-                                $tier = $item->product->getPricingTierForQuantity($item->quantity);
                                 $lineTotal = $unitPrice * $item->quantity;
                             @endphp
                             <label class="py-3 flex items-start sm:items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/70 px-2 rounded-xl transition">
@@ -111,9 +110,6 @@
                                             <span>Qty: <strong class="text-slate-800">{{ $item->quantity }} {{ $item->product->unit }}</strong></span>
                                             <span>•</span>
                                             <span>£{{ number_format($unitPrice, 2) }}/unit</span>
-                                            <span class="px-1.5 py-0.2 rounded text-[9px] font-black uppercase {{ $tier === 'B2B' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
-                                                {{ $tier }} Rate
-                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -228,12 +224,11 @@
                         @foreach($cartItems as $item)
                             @php
                                 $price = $item->product->getEffectivePriceForQuantity($item->quantity);
-                                $tier = $item->product->getPricingTierForQuantity($item->quantity);
                             @endphp
                             <div x-show="selected.includes({{ $item->id }})" class="py-2.5 flex justify-between items-center gap-2">
                                 <div class="min-w-0">
                                     <strong class="text-slate-900 block truncate">{{ $item->product->name }}</strong>
-                                    <span class="text-slate-400 text-[11px]">Qty: {{ $item->quantity }} {{ $item->product->unit }} • {{ $tier }}</span>
+                                    <span class="text-slate-400 text-[11px]">Qty: {{ $item->quantity }} {{ $item->product->unit }}</span>
                                 </div>
                                 <span class="font-black text-slate-900 flex-shrink-0">£{{ number_format($price * $item->quantity, 2) }}</span>
                             </div>
