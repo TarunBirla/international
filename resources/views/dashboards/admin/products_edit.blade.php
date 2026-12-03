@@ -77,8 +77,8 @@
             <hr class="border-slate-100">
 
             <!-- Section 2: Pricing & Customs -->
-            <div>
-                <h3 class="text-sm font-black text-slate-900 mb-1">Commercial Terms & Tariffs</h3>
+            <div x-data="{ minQty: @js(old('b2b_min_qty', $product->getB2bThreshold())) }">
+                <h3 class="text-sm font-black text-slate-900 mb-1">Commercial Terms &amp; Tariffs</h3>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
@@ -88,24 +88,28 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">B2B Bulk Price (100+ Qty) <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">B2B Min Qty Threshold <span class="text-rose-500">*</span></label>
+                        <input type="number" name="b2b_min_qty" x-model="minQty" value="{{ old('b2b_min_qty', $product->getB2bThreshold()) }}" required min="1"
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:ring-2 focus:ring-brand-500 focus:bg-white focus:outline-none">
+                        <span class="text-[10px] text-slate-500 mt-0.5 block">Qty &ge; <span x-text="minQty || 'threshold'"></span> uses B2B price</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            B2B Bulk Price (<span x-text="minQty ? minQty + '+ Qty' : 'Bulk Qty'"></span>) <span class="text-rose-500">*</span>
+                        </label>
                         <input type="number" step="0.01" name="b2b_price" value="{{ old('b2b_price', $product->b2b_price) }}" required 
                                class="w-full px-4 py-2.5 bg-emerald-50/50 border border-emerald-200 rounded-xl text-xs font-bold focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
-                        <span class="text-[10px] text-emerald-700 font-semibold mt-0.5 block">Lower rate for bulk (100+ units)</span>
+                        <span class="text-[10px] text-emerald-700 font-semibold mt-0.5 block">Lower rate for <span x-text="minQty ? minQty + '+ units' : 'bulk units'"></span></span>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">B2C Retail Price (&lt; 100 Qty) <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            B2C Retail Price (&lt; <span x-text="minQty ? minQty + ' Qty' : 'Min Qty'"></span>) <span class="text-rose-500">*</span>
+                        </label>
                         <input type="number" step="0.01" name="b2c_price" value="{{ old('b2c_price', $product->b2c_price) }}" required 
                                class="w-full px-4 py-2.5 bg-amber-50/50 border border-amber-200 rounded-xl text-xs font-bold focus:ring-2 focus:ring-amber-500 focus:bg-white focus:outline-none">
-                        <span class="text-[10px] text-amber-700 font-semibold mt-0.5 block">Higher rate for small orders (&lt; 100)</span>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">B2B Min Qty Threshold</label>
-                        <input type="number" name="b2b_min_qty" value="{{ old('b2b_min_qty', $product->getB2bThreshold()) }}" min="1" 
-                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:ring-2 focus:ring-brand-500 focus:bg-white focus:outline-none">
-                        <span class="text-[10px] text-slate-500 mt-0.5 block">Qty &ge; this uses B2B price (default 100)</span>
+                        <span class="text-[10px] text-amber-700 font-semibold mt-0.5 block">Higher rate for &lt; <span x-text="minQty || 'Min Qty'"></span> units</span>
                     </div>
 
                     <div>

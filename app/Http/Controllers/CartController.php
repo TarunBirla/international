@@ -24,11 +24,11 @@ class CartController extends Controller
             $suppliersCount[$item->product->supplier_id] = true;
         }
 
-        // Estimated international freight based on weight and number of supplier origins
-        $estimatedShipping = count($suppliersCount) * 150 + ($totalWeight * 2.5);
-        $estimatedDuty = $subtotal * 0.025; // average 2.5% industrial duty
-        $estimatedVat = ($subtotal + $estimatedShipping + $estimatedDuty) * 0.20; // UK VAT 20%
-        $estimatedTotal = $subtotal + $estimatedShipping + $estimatedDuty + $estimatedVat;
+        // No extra freight, duty, or VAT charges in cart
+        $estimatedShipping = 0;
+        $estimatedDuty = 0;
+        $estimatedVat = 0;
+        $estimatedTotal = $subtotal;
 
         return view('cart.index', compact(
             'cartItems',

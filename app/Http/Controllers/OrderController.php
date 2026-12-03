@@ -60,10 +60,10 @@ class OrderController extends Controller
             }
         }
 
-        $shipping = count($suppliers) * 150 + ($totalWeight * 2.5);
-        $duty = $subtotal * 0.025;
-        $vat = ($subtotal + $shipping + $duty) * 0.20;
-        $total = $subtotal + $shipping + $duty + $vat;
+        $shipping = 0;
+        $duty = 0;
+        $vat = 0;
+        $total = $subtotal;
 
         $user = Auth::user();
 
@@ -132,10 +132,10 @@ class OrderController extends Controller
             ];
         }
 
-        $shipping = count($supplierGroups) * 150 + ($totalWeight * 2.5);
-        $duty = $subtotal * 0.025;
-        $vat = ($subtotal + $shipping + $duty) * 0.20;
-        $total = $subtotal + $shipping + $duty + $vat;
+        $shipping = 0;
+        $duty = 0;
+        $vat = 0;
+        $total = $subtotal;
 
         $orderNumber = 'ORD-' . date('Y') . '-' . rand(1000, 9999);
 

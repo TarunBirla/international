@@ -90,41 +90,29 @@
                 </div>
             </div>
 
-            <!-- Order Summary & Landed Cost Breakdown (4 Cols) -->
+            <!-- Order Summary (4 Cols) -->
             <div class="lg:col-span-4 space-y-6">
                 <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
                     <h2 class="text-base font-black text-slate-900 pb-3 border-b border-slate-100 flex items-center justify-between">
-                        <span>Landed Cost Estimate</span>
+                        <span>Order Summary</span>
                         <span class="text-xs font-bold text-slate-400">{{ count($cartItems) }} Items</span>
                     </h2>
 
                     <div class="space-y-2.5 text-xs">
                         <div class="flex justify-between text-slate-600">
-                            <span>Goods Subtotal (FOB)</span>
+                            <span>Products Subtotal</span>
                             <span class="font-bold text-slate-900">£{{ number_format($subtotal, 2) }}</span>
                         </div>
                         <div class="flex justify-between text-slate-600">
-                            <span>International Freight ({{ count($suppliersCount) }} Origins, {{ $totalWeight }} kg)</span>
-                            <span class="font-bold text-slate-900">£{{ number_format($estimatedShipping, 2) }}</span>
-                        </div>
-                        <div class="flex justify-between text-slate-600">
-                            <span>Estimated UK Customs Duty (Avg 2.5%)</span>
-                            <span class="font-bold text-slate-900">£{{ number_format($estimatedDuty, 2) }}</span>
-                        </div>
-                        <div class="flex justify-between text-slate-600">
-                            <span>UK Import VAT (20%)</span>
-                            <span class="font-bold text-slate-900">£{{ number_format($estimatedVat, 2) }}</span>
+                            <span>Origin Suppliers</span>
+                            <span class="font-bold text-slate-900">{{ count($suppliersCount) }}</span>
                         </div>
                     </div>
 
                     <div class="pt-3 border-t border-slate-100 flex justify-between items-baseline">
-                        <span class="text-sm font-extrabold text-slate-900">Total Landed (CIF + VAT)</span>
-                        <span class="text-2xl font-black text-brand-700">£{{ number_format($estimatedTotal, 2) }}</span>
+                        <span class="text-sm font-extrabold text-slate-900">Total Amount</span>
+                        <span class="text-2xl font-black text-brand-700">£{{ number_format($subtotal, 2) }}</span>
                     </div>
-
-                    <p class="text-[11px] text-slate-400 leading-normal">
-                        Includes international sea/air freight consolidation, customs pre-declaration, and direct UK site delivery.
-                    </p>
 
                     <a href="{{ route('checkout') }}" class="w-full py-3.5 bg-brand-700 hover:bg-brand-800 text-white font-black rounded-xl text-sm transition shadow-md shadow-brand-700/20 flex items-center justify-center space-x-2">
                         <i class="fa-solid fa-lock"></i>
@@ -150,8 +138,8 @@
     <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_24px_rgba(15,23,42,0.1)] px-3.5 py-2.5 pb-safe">
         <div class="flex items-center justify-between gap-3">
             <div>
-                <span class="text-[10px] font-bold text-slate-500 uppercase block leading-none">Est. Total Landed</span>
-                <span class="text-lg font-black text-brand-700 leading-tight">£{{ number_format($estimatedTotal, 2) }}</span>
+                <span class="text-[10px] font-bold text-slate-500 uppercase block leading-none">Total Amount</span>
+                <span class="text-lg font-black text-brand-700 leading-tight">£{{ number_format($subtotal, 2) }}</span>
             </div>
             <a href="{{ route('checkout') }}" class="px-5 py-3 bg-brand-700 hover:bg-brand-800 text-white font-black rounded-xl text-xs shadow-md active:scale-95 transition flex items-center space-x-1.5">
                 <i class="fa-solid fa-lock"></i>

@@ -45,17 +45,16 @@
             return new Set(this.selectedItems.map(i => i.supplier_id)).size;
         },
         get selectedShipping() {
-            if (this.selectedItems.length === 0) return 0;
-            return (this.selectedSuppliersCount * 150) + (this.selectedWeight * 2.5);
+            return 0;
         },
         get selectedDuty() {
-            return this.selectedSubtotal * 0.025;
+            return 0;
         },
         get selectedVat() {
-            return (this.selectedSubtotal + this.selectedShipping + this.selectedDuty) * 0.20;
+            return 0;
         },
         get selectedTotal() {
-            return this.selectedSubtotal + this.selectedShipping + this.selectedDuty + this.selectedVat;
+            return this.selectedSubtotal;
         },
         fmt(val) {
             return Number(val || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -240,25 +239,13 @@
 
                     <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
                         <div class="flex justify-between text-slate-600">
-                            <span>Subtotal (FOB Goods)</span>
+                            <span>Products Subtotal</span>
                             <span class="font-bold text-slate-900">£<span x-text="fmt(selectedSubtotal)"></span></span>
-                        </div>
-                        <div class="flex justify-between text-slate-600">
-                            <span>Consolidated Freight</span>
-                            <span class="font-bold text-slate-900">£<span x-text="fmt(selectedShipping)"></span></span>
-                        </div>
-                        <div class="flex justify-between text-slate-600">
-                            <span>Estimated Customs Duty</span>
-                            <span class="font-bold text-slate-900">£<span x-text="fmt(selectedDuty)"></span></span>
-                        </div>
-                        <div class="flex justify-between text-slate-600">
-                            <span>UK Import VAT (20%)</span>
-                            <span class="font-bold text-slate-900">£<span x-text="fmt(selectedVat)"></span></span>
                         </div>
                     </div>
 
                     <div class="pt-3 border-t border-slate-200 flex justify-between items-baseline">
-                        <span class="text-sm font-extrabold text-slate-900">Final Landed Total</span>
+                        <span class="text-sm font-extrabold text-slate-900">Final Total</span>
                         <span class="text-2xl font-black text-brand-700">£<span x-text="fmt(selectedTotal)"></span></span>
                     </div>
 
