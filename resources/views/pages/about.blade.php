@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'About Us — UK\'s Largest B2B Wholesale Marketplace & Sourcing Network')
+@section('title', 'About Us — UK\'s Top B2B Wholesale Marketplace & Sourcing Network')
 
 @section('meta_description', 'Learn about Mart, the UK\'s leading B2B marketplace connecting over 2.5 million wholesale buyers directly with 150,000+ verified manufacturers and exporters worldwide.')
 

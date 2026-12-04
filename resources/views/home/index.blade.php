@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Mart — UK\'s Largest Online B2B Marketplace & Online Sourcing')
+@section('title', 'Mart — UK\'s Top Online B2B Marketplace & Online Sourcing')
 
 @section('content')
 
