@@ -139,6 +139,11 @@
                         <i class="fa-solid fa-receipt w-4 text-center {{ request()->routeIs('supplier.orders*') ? 'text-emerald-600' : 'text-slate-400' }}"></i>
                         <span>Orders</span>
                     </a>
+                    <a href="{{ route('supplier.reports') }}" 
+                       class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('supplier.reports*') ? 'bg-emerald-50 text-emerald-700 shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                        <i class="fa-solid fa-chart-line w-4 text-center {{ request()->routeIs('supplier.reports*') ? 'text-emerald-600' : 'text-slate-400' }}"></i>
+                        <span>Buyer Reports</span>
+                    </a>
                     <a href="{{ route('rfqs.index') }}" target="_blank"
                        class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition">
                         <span class="flex items-center space-x-3">

@@ -14,6 +14,7 @@ use App\Models\Company;
 use App\Models\SubscriptionPlan;
 use App\Models\SupplierSubscription;
 use App\Models\Rfq;
+use App\Models\User;
 use Illuminate\Support\Str;
 
 class SupplierDashboardController extends Controller
@@ -316,6 +317,160 @@ class SupplierDashboardController extends Controller
         }
 
         return back()->with('success', 'Order status updated and synced with buyer & admin tracking.');
+    }
+
+    // --- Supplier's Buyer Report ---
+    protected function buildBuyerReportData(Request $request): array
+    {
+        $supplierId = Auth::id();
+
+        $query = OrderItem::where('supplier_id', $supplierId)
+            ->with(['order.buyer.company', 'product'])
+            ->whereHas('order', function ($q) use ($request) {
+                $q->where('order_status', '!=', 'cancelled');
+                if ($request->filled('date_from')) {
+                    $q->whereDate('created_at', '>=', $request->date_from);
+                }
+                if ($request->filled('date_to')) {
+                    $q->whereDate('created_at', '<=', $request->date_to);
+                }
+                if ($request->filled('buyer_id')) {
+                    $q->where('buyer_id', $request->buyer_id);
+                }
+            });
+
+        $items = $query->latest()->get();
+
+        $allSupplierBuyerIds = OrderItem::where('supplier_id', $supplierId)
+            ->with('order:id,buyer_id')
+            ->get()
+            ->pluck('order.buyer_id')
+            ->filter()
+            ->unique()
+            ->values();
+
+        $buyersList = User::whereIn('id', $allSupplierBuyerIds)
+            ->with('company')
+            ->orderBy('name')
+            ->get();
+
+        $summary = [
+            'buyers_count' => 0,
+            'orders_count' => $items->pluck('order_id')->unique()->count(),
+            'total_qty' => $items->sum('quantity'),
+            'products_revenue' => 0.0,
+            'buyer_delivery_charge' => 0.0,
+            'supplier_delivery_charge' => 0.0,
+            'total_buyer_paid' => 0.0,
+        ];
+
+        $buyerStats = [];
+
+        foreach ($items as $item) {
+            $subtotal = (float) ($item->subtotal ?? 0);
+            $buyerDelivery = (float) ($item->buyer_delivery_charge ?? 0);
+            $supplierDelivery = (float) ($item->supplier_delivery_charge ?? 0);
+            $lineTotal = $subtotal + $buyerDelivery;
+
+            $summary['products_revenue'] += $subtotal;
+            $summary['buyer_delivery_charge'] += $buyerDelivery;
+            $summary['supplier_delivery_charge'] += $supplierDelivery;
+            $summary['total_buyer_paid'] += $lineTotal;
+
+            $buyer = $item->order->buyer ?? null;
+            $bid = (int) ($buyer->id ?? 0);
+
+            if (!isset($buyerStats[$bid])) {
+                $buyerStats[$bid] = [
+                    'buyer_id' => $bid,
+                    'buyer_name' => $buyer->name ?? 'Unknown Buyer',
+                    'company_name' => $buyer->company->company_name ?? ($buyer->name ?? 'Individual Buyer'),
+                    'email' => $buyer->email ?? 'N/A',
+                    'phone' => $buyer->phone ?? null,
+                    'country' => $item->order->destination_country ?? ($buyer->country ?? 'UK'),
+                    'order_ids' => [],
+                    'product_names' => [],
+                    'items_count' => 0,
+                    'total_qty' => 0,
+                    'products_revenue' => 0.0,
+                    'buyer_delivery_charge' => 0.0,
+                    'supplier_delivery_charge' => 0.0,
+                    'total_paid' => 0.0,
+                    'last_order_at' => $item->order->created_at ?? $item->created_at,
+                ];
+            }
+
+            $buyerStats[$bid]['order_ids'][$item->order_id] = true;
+            $buyerStats[$bid]['product_names'][$item->product_name] = ($buyerStats[$bid]['product_names'][$item->product_name] ?? 0) + (int) $item->quantity;
+            $buyerStats[$bid]['items_count']++;
+            $buyerStats[$bid]['total_qty'] += (int) $item->quantity;
+            $buyerStats[$bid]['products_revenue'] += $subtotal;
+            $buyerStats[$bid]['buyer_delivery_charge'] += $buyerDelivery;
+            $buyerStats[$bid]['supplier_delivery_charge'] += $supplierDelivery;
+            $buyerStats[$bid]['total_paid'] += $lineTotal;
+        }
+
+        $buyerReports = collect($buyerStats)->map(function ($row) {
+            $row['orders_count'] = count($row['order_ids']);
+            return $row;
+        })->sortByDesc('total_paid')->values();
+
+        $summary['buyers_count'] = $buyerReports->count();
+
+        return compact('items', 'summary', 'buyerReports', 'buyersList');
+    }
+
+    public function buyerReports(Request $request)
+    {
+        $data = $this->buildBuyerReportData($request);
+        return view('dashboards.supplier.reports', $data);
+    }
+
+    public function exportBuyerReportsCsv(Request $request)
+    {
+        $data = $this->buildBuyerReportData($request);
+        $filename = 'supplier_buyer_report_' . date('Y-m-d') . '.csv';
+        $headers = [
+            'Content-type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename={$filename}",
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
+        ];
+
+        $columns = [
+            'Order #', 'PO #', 'Date', 'Buyer Name', 'Buyer Company', 'Country', 'Product Name',
+            'Quantity', 'Unit Price (GBP)', 'Product Subtotal (GBP)', 'Buyer Paid Delivery (GBP)',
+            'Supplier Covered Delivery (GBP)', 'Total Buyer Paid (GBP)', 'Payment Status', 'Order Status',
+        ];
+
+        $callback = function () use ($data, $columns) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, $columns);
+            foreach ($data['items'] as $item) {
+                $buyerPaid = (float) $item->subtotal + (float) ($item->buyer_delivery_charge ?? 0);
+                fputcsv($file, [
+                    $item->order->order_number ?? '',
+                    $item->purchase_order_number ?? '',
+                    optional($item->order->created_at)->format('Y-m-d H:i'),
+                    $item->order->buyer->name ?? 'N/A',
+                    $item->order->buyer->company->company_name ?? 'N/A',
+                    $item->order->destination_country ?? 'UK',
+                    $item->product_name,
+                    $item->quantity . ' ' . $item->unit,
+                    number_format((float) $item->unit_price, 2, '.', ''),
+                    number_format((float) $item->subtotal, 2, '.', ''),
+                    number_format((float) ($item->buyer_delivery_charge ?? 0), 2, '.', ''),
+                    number_format((float) ($item->supplier_delivery_charge ?? 0), 2, '.', ''),
+                    number_format($buyerPaid, 2, '.', ''),
+                    $item->order->payment_status ?? 'N/A',
+                    $item->supplier_status ?? 'pending',
+                ]);
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     // --- Company Profile ---

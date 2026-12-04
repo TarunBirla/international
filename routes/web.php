@@ -157,11 +157,13 @@ Route::middleware(['auth', 'role:supplier,super_admin,admin'])->prefix('supplier
     Route::put('/products/{id}', [SupplierDashboardController::class, 'updateProduct'])->name('products.update');
     Route::delete('/products/{id}', [SupplierDashboardController::class, 'deleteProduct'])->name('products.delete');
 
-    // Enquiries, Quotes, Orders
+    // Enquiries, Quotes, Orders & Buyer Reports
     Route::get('/enquiries', [SupplierDashboardController::class, 'enquiries'])->name('enquiries');
     Route::get('/quotations', [SupplierDashboardController::class, 'quotations'])->name('quotations');
     Route::get('/orders', [SupplierDashboardController::class, 'orders'])->name('orders');
     Route::post('/orders/{id}/status', [SupplierDashboardController::class, 'updateOrderStatus'])->name('orders.update-status');
+    Route::get('/reports', [SupplierDashboardController::class, 'buyerReports'])->name('reports');
+    Route::get('/reports/export-csv', [SupplierDashboardController::class, 'exportBuyerReportsCsv'])->name('reports.export-csv');
 
     // Company & Subscriptions
     Route::get('/profile', [SupplierDashboardController::class, 'profile'])->name('profile');
