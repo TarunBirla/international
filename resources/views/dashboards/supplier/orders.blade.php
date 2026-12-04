@@ -18,25 +18,49 @@
             <div class="divide-y divide-slate-100">
                 @foreach($orderItems as $item)
                     <div class="p-6 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 hover:bg-slate-50/70 transition">
-                        
-                        <div class="space-y-1.5 min-w-0">
-                            <div class="flex items-center space-x-2">
+
+                        <div class="space-y-1.5 min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-mono text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">{{ $item->purchase_order_number }}</span>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-50 text-amber-800 border border-amber-200">
                                     {{ ucfirst(str_replace('_', ' ', $item->supplier_status)) }}
                                 </span>
                                 <span class="text-xs text-slate-400">Order: #{{ $item->order->order_number ?? 'ORD' }}</span>
+                                @if($item->order)
+                                    <a href="{{ route('orders.show', $item->order->id) }}" class="text-[11px] font-bold text-brand-700 hover:underline">
+                                        View Tracking &rarr;
+                                    </a>
+                                @endif
                             </div>
 
                             <h3 class="text-base font-extrabold text-slate-900">{{ $item->product_name }}</h3>
 
-                            <div class="text-xs text-slate-600 font-medium">
-                                Quantity: <strong class="text-slate-900">{{ number_format($item->quantity) }} {{ $item->unit }}</strong> &times; £{{ number_format($item->unit_price, 2) }}
-                                • Buyer: <strong class="text-slate-900">{{ $item->order->buyer->company->company_name ?? $item->order->buyer->name }}</strong> ({{ $item->order->destination_country ?? 'UK' }})
+                            <div class="text-xs text-slate-600 font-medium flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <span>Quantity: <strong class="text-slate-900">{{ number_format($item->quantity) }} {{ $item->unit }}</strong> &times; £{{ number_format($item->unit_price, 2) }}</span>
+                                @if($item->order && $item->order->buyer)
+                                    <span>• Buyer: <strong class="text-slate-900">{{ $item->order->buyer->company->company_name ?? $item->order->buyer->name }}</strong> ({{ $item->order->destination_country ?? 'UK' }})</span>
+                                    <a href="{{ route('messages.index', ['user_id' => $item->order->buyer_id, 'order_id' => $item->order_id]) }}"
+                                       class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 text-[10px] font-bold border border-sky-200">
+                                        <i class="fa-solid fa-comments"></i>
+                                        <span>Chat Buyer</span>
+                                    </a>
+                                @endif
                             </div>
 
-                            <div class="text-xs text-slate-500">
-                                Total Split PO Value: <strong class="text-slate-900">£{{ number_format($item->subtotal, 2) }}</strong>
+                            <div class="text-xs text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <span>Total Split PO Value: <strong class="text-slate-900">£{{ number_format($item->subtotal, 2) }}</strong></span>
+                                @if(($item->product_delivery_charge ?? 0) > 0)
+                                    <span>•</span>
+                                    @if($item->delivery_payer === 'supplier')
+                                        <span class="text-rose-700 font-bold">Delivery Covered by You (Free for Buyer): £{{ number_format($item->supplier_delivery_charge, 2) }}</span>
+                                    @else
+                                        <span class="text-slate-600">Delivery Paid by Buyer: <strong>£{{ number_format($item->buyer_delivery_charge, 2) }}</strong></span>
+                                    @endif
+                                @endif
+                                @if($item->supplier_tracking_number)
+                                    <span>•</span>
+                                    <span class="font-mono text-emerald-700 font-bold">Tracking: {{ $item->supplier_tracking_number }}</span>
+                                @endif
                             </div>
                         </div>
 
@@ -49,10 +73,16 @@
                                     <option value="accepted" {{ $item->supplier_status === 'accepted' ? 'selected' : '' }}>2. Accepted / Scheduled</option>
                                     <option value="in_production" {{ $item->supplier_status === 'in_production' ? 'selected' : '' }}>3. In Factory Production</option>
                                     <option value="quality_inspection" {{ $item->supplier_status === 'quality_inspection' ? 'selected' : '' }}>4. Pre-Shipment Inspection</option>
-                                    <option value="dispatched" {{ $item->supplier_status === 'dispatched' ? 'selected' : '' }}>5. Dispatched to Port</option>
-                                    <option value="delivered" {{ $item->supplier_status === 'delivered' ? 'selected' : '' }}>6. Delivered</option>
+                                    <option value="ready_for_dispatch" {{ $item->supplier_status === 'ready_for_dispatch' ? 'selected' : '' }}>5. Ready for Dispatch</option>
+                                    <option value="dispatched" {{ $item->supplier_status === 'dispatched' ? 'selected' : '' }}>6. Dispatched to Port</option>
+                                    <option value="delivered" {{ $item->supplier_status === 'delivered' ? 'selected' : '' }}>7. Delivered</option>
                                 </select>
-                                <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-sm whitespace-nowrap">
+                                <input type="text"
+                                       name="supplier_tracking_number"
+                                       value="{{ $item->supplier_tracking_number }}"
+                                       placeholder="Tracking # (Optional)"
+                                       class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none sm:w-36">
+                                <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-sm whitespace-nowrap cursor-pointer">
                                     Update Stage
                                 </button>
                             </form>

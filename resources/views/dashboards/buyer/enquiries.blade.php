@@ -45,7 +45,7 @@
                         </div>
 
                         <div class="flex items-center space-x-2 flex-shrink-0">
-                            <a href="{{ route('messages.index') }}" class="px-3.5 py-2 bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 font-bold rounded-xl text-xs transition flex items-center space-x-1.5">
+                            <a href="{{ route('messages.index', ['user_id' => $enquiry->supplier_id, 'product_id' => $enquiry->product_id]) }}" class="px-3.5 py-2 bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 font-bold rounded-xl text-xs transition flex items-center space-x-1.5">
                                 <i class="fa-solid fa-comments"></i>
                                 <span>Open Chat</span>
                             </a>

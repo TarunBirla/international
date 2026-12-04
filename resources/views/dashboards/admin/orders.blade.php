@@ -186,13 +186,19 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">14-Stage Logistics Pipeline Status</label>
                     <select name="order_status" x-model="currentStatus" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:bg-white focus:outline-none">
-                        <option value="pending">1. Pending Order Confirmation</option>
-                        <option value="confirmed">2. Confirmed & PO Issued</option>
-                        <option value="processing">3. Factory Production & Quality Inspection</option>
-                        <option value="shipped">4. Dispatched / Ocean & Air Freight Transit</option>
-                        <option value="customs_clearance">5. Port Arrival & UK Customs Clearance (Junaid & Co.)</option>
-                        <option value="out_for_delivery">6. Out for Final UK Inland Delivery</option>
-                        <option value="delivered">7. Successfully Delivered & Consigned</option>
+                        <option value="order_placed">1. Order Placed</option>
+                        <option value="payment_confirmed">2. Payment Confirmed</option>
+                        <option value="supplier_confirmed">3. Supplier Confirmed / Scheduled</option>
+                        <option value="processing">4. In Factory Production &amp; QC</option>
+                        <option value="ready_for_dispatch">5. Ready for Dispatch</option>
+                        <option value="dispatched">6. Dispatched from Factory</option>
+                        <option value="in_transit">7. International Freight Transit</option>
+                        <option value="customs_pending">8. UK Customs Pending (Junaid &amp; Co.)</option>
+                        <option value="customs_clearance">9. Customs Clearance</option>
+                        <option value="customs_cleared">10. Customs Cleared</option>
+                        <option value="arrived_in_uk">11. Arrived in UK</option>
+                        <option value="out_for_delivery">12. Out for Final UK Inland Delivery</option>
+                        <option value="delivered">13. Successfully Delivered &amp; Consigned</option>
                         <option value="cancelled">Cancelled</option>
                     </select>
                 </div>

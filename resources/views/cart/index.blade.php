@@ -41,6 +41,7 @@
                         @php
                             $effectivePrice = $item->product->getEffectivePriceForQuantity($item->quantity);
                             $lineTotal = $effectivePrice * $item->quantity;
+                            $delivery = $item->product->calculateDeliveryCharges((int) $item->quantity);
                         @endphp
                         <div class="py-5 first:pt-0 last:pb-0 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div class="flex items-center space-x-4">
@@ -54,8 +55,20 @@
                                         Supplier: <strong class="text-slate-700">{{ $item->product->company->company_name ?? 'Exporter' }}</strong> 
                                         ({{ $item->product->origin_country }})
                                     </div>
-                                    <div class="text-xs text-slate-700 font-bold mt-1">
-                                        £{{ number_format($effectivePrice, 2) }} / {{ $item->product->unit }}
+                                    <div class="text-xs text-slate-700 font-bold mt-1 flex flex-wrap items-center gap-2">
+                                        <span>£{{ number_format($effectivePrice, 2) }} / {{ $item->product->unit }}</span>
+                                        @if($delivery['is_free_for_buyer'])
+                                            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">
+                                                <i class="fa-solid fa-truck-fast mr-1"></i>{{ $delivery['reason'] }} (£0.00)
+                                            </span>
+                                        @else
+                                            <span class="px-2 py-0.5 rounded bg-blue-50 text-brand-700 border border-blue-200 text-[10px] font-extrabold">
+                                                <i class="fa-solid fa-truck mr-1"></i>Delivery: £{{ number_format($delivery['buyer_delivery_charge'], 2) }}
+                                                @if(!empty($delivery['free_delivery_min_qty']))
+                                                    • {{ $delivery['reason'] }}
+                                                @endif
+                                            </span>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -104,6 +117,14 @@
                             <span class="font-bold text-slate-900">£{{ number_format($subtotal, 2) }}</span>
                         </div>
                         <div class="flex justify-between text-slate-600">
+                            <span>Delivery Charges</span>
+                            @if(($estimatedShipping ?? 0) > 0)
+                                <span class="font-bold text-slate-900">£{{ number_format($estimatedShipping, 2) }}</span>
+                            @else
+                                <span class="font-extrabold text-emerald-700">FREE (£0.00)</span>
+                            @endif
+                        </div>
+                        <div class="flex justify-between text-slate-600">
                             <span>Origin Suppliers</span>
                             <span class="font-bold text-slate-900">{{ count($suppliersCount) }}</span>
                         </div>
@@ -111,7 +132,7 @@
 
                     <div class="pt-3 border-t border-slate-100 flex justify-between items-baseline">
                         <span class="text-sm font-extrabold text-slate-900">Total Amount</span>
-                        <span class="text-2xl font-black text-brand-700">£{{ number_format($subtotal, 2) }}</span>
+                        <span class="text-2xl font-black text-brand-700">£{{ number_format($estimatedTotal, 2) }}</span>
                     </div>
 
                     <a href="{{ route('checkout') }}" class="w-full py-3.5 bg-brand-700 hover:bg-brand-800 text-white font-black rounded-xl text-sm transition shadow-md shadow-brand-700/20 flex items-center justify-center space-x-2">
@@ -139,7 +160,7 @@
         <div class="flex items-center justify-between gap-3">
             <div>
                 <span class="text-[10px] font-bold text-slate-500 uppercase block leading-none">Total Amount</span>
-                <span class="text-lg font-black text-brand-700 leading-tight">£{{ number_format($subtotal, 2) }}</span>
+                <span class="text-lg font-black text-brand-700 leading-tight">£{{ number_format($estimatedTotal, 2) }}</span>
             </div>
             <a href="{{ route('checkout') }}" class="px-5 py-3 bg-brand-700 hover:bg-brand-800 text-white font-black rounded-xl text-xs shadow-md active:scale-95 transition flex items-center space-x-1.5">
                 <i class="fa-solid fa-lock"></i>

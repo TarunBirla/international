@@ -68,7 +68,7 @@
             <hr class="border-slate-100">
 
             <!-- Section 2: Pricing & Logistics -->
-            <div x-data="{ minQty: @js(old('b2b_min_qty', $product->getB2bThreshold())) }">
+            <div x-data="{ minQty: @js(old('b2b_min_qty', $product->getB2bThreshold())), deliveryMode: @js(old('delivery_charge_mode', $product->delivery_charge_mode ?? 'standard')) }">
                 <h3 class="text-sm font-black text-slate-900 mb-1">Pricing &amp; Specifications</h3>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -155,6 +155,36 @@
                             <option value="draft" {{ old('status', $product->status) === 'draft' ? 'selected' : '' }}>Draft / Hidden</option>
                             <option value="out_of_stock" {{ old('status', $product->status) === 'out_of_stock' ? 'selected' : '' }}>Out of Stock</option>
                         </select>
+                    </div>
+
+                    <div class="sm:col-span-3 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                            <h4 class="text-xs font-black text-slate-900 flex items-center">
+                                <i class="fa-solid fa-truck-fast text-emerald-700 mr-2"></i> Delivery Charge Offer
+                            </h4>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-white border border-emerald-200 text-[11px] font-bold text-slate-700">
+                                Super Admin Fixed Rate: <strong class="text-brand-700">£{{ number_format($product->delivery_charge ?? 0, 2) }}</strong>
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Delivery Charge Policy <span class="text-rose-500">*</span></label>
+                                <select name="delivery_charge_mode" x-model="deliveryMode" class="w-full px-4 py-2.5 bg-white border border-emerald-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                    <option value="standard">Standard (Buyer pays Super Admin delivery charge)</option>
+                                    <option value="free_above_qty">Free Delivery on X+ Quantity (Supplier covers delivery)</option>
+                                    <option value="always_free">Always Free Delivery for Every Buyer (Supplier covers)</option>
+                                </select>
+                            </div>
+
+                            <div x-show="deliveryMode === 'free_above_qty'" x-cloak>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Minimum Qty for Free Delivery <span class="text-rose-500">*</span></label>
+                                <input type="number" min="1" name="free_delivery_min_qty" value="{{ old('free_delivery_min_qty', $product->free_delivery_min_qty ?? 100) }}" :required="deliveryMode === 'free_above_qty'"
+                                       placeholder="e.g. 50 or 100"
+                                       class="w-full px-4 py-2.5 bg-white border border-emerald-300 rounded-xl text-xs font-bold text-emerald-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <span class="text-[10px] text-emerald-700 font-semibold mt-0.5 block">Buyer pays £0 delivery when purchasing this qty or above</span>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="sm:col-span-3">

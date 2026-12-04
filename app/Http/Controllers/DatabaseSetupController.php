@@ -621,4 +621,86 @@ class DatabaseSetupController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * 1-Click Live DB Update Route:
+     * Visit /setup-delivery-reports (or /update-delivery-reports) to add delivery charge
+     * columns to products & order_items tables safely for live hosting.
+     */
+    public function setupDeliveryAndReports()
+    {
+        @set_time_limit(300);
+        @ini_set('memory_limit', '512M');
+
+        $actions = [];
+
+        try {
+            if (Schema::hasTable('products')) {
+                Schema::table('products', function (Blueprint $table) use (&$actions) {
+                    if (!Schema::hasColumn('products', 'delivery_charge')) {
+                        $table->decimal('delivery_charge', 12, 2)->default(0.00)->after('b2b_min_qty');
+                        $actions[] = 'Added products.delivery_charge column (default 0.00)';
+                    }
+                    if (!Schema::hasColumn('products', 'delivery_charge_mode')) {
+                        $table->string('delivery_charge_mode', 30)->default('standard')->after('delivery_charge');
+                        $actions[] = 'Added products.delivery_charge_mode column (standard/free_above_qty/always_free)';
+                    }
+                    if (!Schema::hasColumn('products', 'free_delivery_min_qty')) {
+                        $table->integer('free_delivery_min_qty')->nullable()->after('delivery_charge_mode');
+                        $actions[] = 'Added products.free_delivery_min_qty column';
+                    }
+                });
+
+                DB::table('products')->whereNull('delivery_charge')->update(['delivery_charge' => 0.00]);
+                DB::table('products')->whereNull('delivery_charge_mode')->update(['delivery_charge_mode' => 'standard']);
+            }
+
+            if (Schema::hasTable('order_items')) {
+                Schema::table('order_items', function (Blueprint $table) use (&$actions) {
+                    if (!Schema::hasColumn('order_items', 'product_delivery_charge')) {
+                        $table->decimal('product_delivery_charge', 12, 2)->default(0.00)->after('supplier_shipping_share');
+                        $actions[] = 'Added order_items.product_delivery_charge column';
+                    }
+                    if (!Schema::hasColumn('order_items', 'buyer_delivery_charge')) {
+                        $table->decimal('buyer_delivery_charge', 12, 2)->default(0.00)->after('product_delivery_charge');
+                        $actions[] = 'Added order_items.buyer_delivery_charge column';
+                    }
+                    if (!Schema::hasColumn('order_items', 'supplier_delivery_charge')) {
+                        $table->decimal('supplier_delivery_charge', 12, 2)->default(0.00)->after('buyer_delivery_charge');
+                        $actions[] = 'Added order_items.supplier_delivery_charge column';
+                    }
+                    if (!Schema::hasColumn('order_items', 'delivery_payer')) {
+                        $table->string('delivery_payer', 20)->default('none')->after('supplier_delivery_charge');
+                        $actions[] = 'Added order_items.delivery_payer column';
+                    }
+                });
+
+                DB::table('order_items')->whereNull('product_delivery_charge')->update(['product_delivery_charge' => 0.00]);
+                DB::table('order_items')->whereNull('buyer_delivery_charge')->update(['buyer_delivery_charge' => 0.00]);
+                DB::table('order_items')->whereNull('supplier_delivery_charge')->update(['supplier_delivery_charge' => 0.00]);
+                DB::table('order_items')->whereNull('delivery_payer')->update(['delivery_payer' => 'none']);
+            }
+
+            try {
+                Artisan::call('migrate', ['--force' => true]);
+                $actions[] = 'Laravel migrations synced.';
+            } catch (Exception $e) {
+                $actions[] = 'Migration sync note: ' . $e->getMessage();
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Database updated successfully for Product Delivery Charges, Supplier Free Delivery Rules & Admin Reports!',
+                'actions' => $actions,
+                'products_total' => Schema::hasTable('products') ? DB::table('products')->count() : 0,
+                'order_items_total' => Schema::hasTable('order_items') ? DB::table('order_items')->count() : 0,
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error updating database: ' . $e->getMessage(),
+                'actions' => $actions,
+            ], 500);
+        }
+    }
 }

@@ -33,11 +33,15 @@
             </div>
 
             <div class="grid grid-cols-2 sm:flex items-center gap-2.5 sm:space-x-3 w-full md:w-auto">
+                <a href="{{ auth()->check() ? route('messages.index', ['user_id' => $company->user_id]) : route('login') }}" class="px-4 py-2.5 md:px-5 md:py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-xs transition shadow-lg shadow-emerald-500/20 flex items-center justify-center space-x-2 active:scale-95">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>Live Chat</span>
+                </a>
                 <a href="#contact" class="px-4 py-2.5 md:px-5 md:py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs transition shadow-lg shadow-amber-500/20 flex items-center justify-center space-x-2 active:scale-95">
                     <i class="fa-solid fa-paper-plane"></i>
                     <span>Contact Supplier</span>
                 </a>
-                <a href="{{ route('rfqs.create') }}?supplier_id={{ $company->user_id }}" class="px-4 py-2.5 md:px-5 md:py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs transition border border-white/20 text-center active:scale-95">
+                <a href="{{ route('rfqs.create') }}?supplier_id={{ $company->user_id }}" class="col-span-2 sm:col-span-1 px-4 py-2.5 md:px-5 md:py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs transition border border-white/20 text-center active:scale-95">
                     Request Quote
                 </a>
             </div>

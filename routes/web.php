@@ -48,6 +48,8 @@ Route::get('/setup-b2b-wishlist', [DatabaseSetupController::class, 'setupB2bWish
 Route::get('/update-db', [DatabaseSetupController::class, 'setupB2bWishlist'])->name('setup.update-db');
 Route::get('/setup-images', [DatabaseSetupController::class, 'setupImages'])->name('setup.images');
 Route::get('/update-images', [DatabaseSetupController::class, 'setupImages'])->name('setup.update-images');
+Route::get('/setup-delivery-reports', [DatabaseSetupController::class, 'setupDeliveryAndReports'])->name('setup.delivery-reports');
+Route::get('/update-delivery-reports', [DatabaseSetupController::class, 'setupDeliveryAndReports'])->name('setup.update-delivery-reports');
 
 // ==========================================
 // 2. PUBLIC MARKETPLACE WEBSITE
@@ -239,6 +241,8 @@ Route::middleware(['auth', 'role:super_admin,admin'])->prefix('admin')->name('ad
     // 7.9 Reports & CSV Export
     Route::get('/reports', [AdminDashboardController::class, 'reports'])->name('reports');
     Route::get('/reports/export-csv', [AdminDashboardController::class, 'exportOrdersCsv'])->name('reports.export-csv');
+    Route::get('/reports/export-suppliers-csv', [AdminDashboardController::class, 'exportSuppliersCsv'])->name('reports.export-suppliers-csv');
+    Route::get('/reports/export-buyers-csv', [AdminDashboardController::class, 'exportBuyersCsv'])->name('reports.export-buyers-csv');
 
     // 7.10 Admin Profile & Password
     Route::get('/profile', [AdminDashboardController::class, 'profile'])->name('profile');

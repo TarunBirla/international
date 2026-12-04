@@ -33,7 +33,7 @@
                             </h3>
 
                             <p class="text-xs text-slate-600 font-medium">
-                                From: <strong class="text-slate-900">{{ $enq->name }}</strong> ({{ $enq->email }})
+                                From: <strong class="text-slate-900">{{ $enq->buyer_name ?? 'Marketplace Buyer' }}</strong> ({{ $enq->buyer_email ?? 'N/A' }})
                                 @if($enq->product)
                                     • Product: <strong class="text-slate-900">{{ $enq->product->name }}</strong>
                                 @endif
@@ -45,10 +45,17 @@
                         </div>
 
                         <div class="flex items-center space-x-2 flex-shrink-0">
-                            <a href="{{ route('messages.index') }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-sm flex items-center space-x-1.5">
-                                <i class="fa-solid fa-reply"></i>
-                                <span>Reply via Messaging</span>
-                            </a>
+                            @if($enq->buyer_id)
+                                <a href="{{ route('messages.index', ['user_id' => $enq->buyer_id, 'product_id' => $enq->product_id]) }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-sm flex items-center space-x-1.5">
+                                    <i class="fa-solid fa-reply"></i>
+                                    <span>Reply via Messaging</span>
+                                </a>
+                            @else
+                                <a href="mailto:{{ $enq->buyer_email }}?subject={{ rawurlencode('Re: ' . ($enq->subject ?? 'Product Inquiry')) }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs transition shadow-sm flex items-center space-x-1.5">
+                                    <i class="fa-solid fa-envelope"></i>
+                                    <span>Email Guest Buyer</span>
+                                </a>
+                            @endif
                         </div>
 
                     </div>

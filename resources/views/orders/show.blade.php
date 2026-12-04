@@ -201,11 +201,27 @@
                         <div class="text-xs text-slate-500">
                             {{ $item->quantity }} {{ $item->unit }} &times; £{{ number_format($item->unit_price, 2) }} • HS Code: {{ $item->hs_code ?? '8479.89.97' }}
                         </div>
+                        @if(($item->product_delivery_charge ?? 0) > 0)
+                            <div class="text-[11px] font-semibold mt-0.5">
+                                @if($item->delivery_payer === 'supplier')
+                                    <span class="text-emerald-700">Delivery: Free for Buyer (Supplier covered £{{ number_format($item->supplier_delivery_charge, 2) }})</span>
+                                @else
+                                    <span class="text-brand-700">Delivery Charge: £{{ number_format($item->buyer_delivery_charge, 2) }}</span>
+                                @endif
+                            </div>
+                        @endif
                     </div>
 
-                    <div class="text-right flex flex-col items-end">
+                    <div class="text-right flex flex-col items-end space-y-1">
                         <span class="text-xs text-slate-500">PO Subtotal</span>
                         <span class="text-lg font-black text-slate-900">£{{ number_format($item->subtotal, 2) }}</span>
+                        @if(auth()->check() && (auth()->user()->isBuyer() || auth()->user()->isAdmin()) && $item->supplier_id)
+                            <a href="{{ route('messages.index', ['user_id' => $item->supplier_id, 'order_id' => $order->id]) }}"
+                               class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold border border-emerald-200 transition inline-flex items-center space-x-1">
+                                <i class="fa-solid fa-comments"></i>
+                                <span>Chat Supplier</span>
+                            </a>
+                        @endif
                         @if($item->supplier_tracking_number)
                             <span class="text-[11px] font-mono font-bold text-slate-500 block mt-1">
                                 Supplier Dispatched: {{ $item->supplier_tracking_number }}
@@ -214,6 +230,16 @@
                     </div>
                 </div>
             @endforeach
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-4 text-slate-600">
+                <span>Products Subtotal: <strong class="text-slate-900">£{{ number_format($order->subtotal_amount, 2) }}</strong></span>
+                <span>Delivery Paid by Buyer: <strong class="{{ ($order->shipping_amount ?? 0) > 0 ? 'text-brand-700' : 'text-emerald-700' }}">{{ ($order->shipping_amount ?? 0) > 0 ? '£' . number_format($order->shipping_amount, 2) : 'FREE (£0.00)' }}</strong></span>
+            </div>
+            <div class="text-sm font-black text-slate-900">
+                Grand Order Total: <span class="text-brand-700">£{{ number_format($order->total_amount, 2) }}</span>
+            </div>
         </div>
     </div>
 

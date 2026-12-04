@@ -151,17 +151,50 @@
                         <span>Minimum Order (MOQ):</span>
                         <strong class="text-slate-900 font-bold">{{ $product->moq }} {{ $product->unit }}</strong>
                     </div>
+
+                    @php $defaultDelivery = $product->calculateDeliveryCharges((int) $product->moq); @endphp
+                    <div class="mt-2 pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                        <span class="text-slate-600 font-semibold flex items-center">
+                            <i class="fa-solid fa-truck text-brand-600 mr-1.5"></i> Delivery Charge:
+                        </span>
+                        @if(($product->delivery_charge ?? 0) <= 0 || ($product->delivery_charge_mode ?? 'standard') === 'always_free')
+                            <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-[11px]">FREE Delivery</span>
+                        @elseif(($product->delivery_charge_mode ?? 'standard') === 'free_above_qty' && ($product->free_delivery_min_qty ?? 0) > 0)
+                            <span class="text-right">
+                                <strong class="text-slate-900 font-bold">£{{ number_format($product->delivery_charge, 2) }}</strong>
+                                <span class="text-[10px] text-emerald-700 font-bold block">Free on {{ $product->free_delivery_min_qty }}+ {{ $product->unit }}</span>
+                            </span>
+                        @else
+                            <strong class="text-slate-900 font-bold">£{{ number_format($product->delivery_charge, 2) }}</strong>
+                        @endif
+                    </div>
                 </div>
 
                 <!-- Add to Cart or Request Quotation Action -->
                 @if($product->direct_purchase_enabled && !$product->price_on_request)
                     @auth
                         @php $inCartDetail = in_array((int) $product->id, $globalCartProductIds ?? [], true); @endphp
-                        <form x-data="{ qtyVal: {{ $product->moq }} }"
+                        <form x-data="{
+                                qtyVal: {{ $product->moq }},
+                                deliveryCharge: {{ (float) ($product->delivery_charge ?? 0) }},
+                                deliveryMode: @js($product->delivery_charge_mode ?? 'standard'),
+                                freeMinQty: {{ (int) ($product->free_delivery_min_qty ?? 0) }},
+                                get effectiveDelivery() {
+                                    if (this.deliveryCharge <= 0 || this.deliveryMode === 'always_free') return 0;
+                                    if (this.deliveryMode === 'free_above_qty' && this.freeMinQty > 0 && Number(this.qtyVal) >= this.freeMinQty) return 0;
+                                    return this.deliveryCharge;
+                                }
+                              }"
                               @submit.prevent="window.addToCart({{ (int) $product->id }}, qtyVal, $refs.detailBuyBtn, true)"
                               class="space-y-4 mb-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Purchase Quantity</label>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-xs font-bold text-slate-700">Purchase Quantity</label>
+                                    <span class="text-[11px] font-bold" :class="effectiveDelivery === 0 ? 'text-emerald-700' : 'text-slate-600'">
+                                        Delivery for this qty:
+                                        <span x-text="effectiveDelivery === 0 ? 'FREE (£0.00)' : '£' + effectiveDelivery.toFixed(2)"></span>
+                                    </span>
+                                </div>
                                 <div class="flex items-center space-x-2">
                                     <input type="number" name="quantity" x-model.number="qtyVal" min="1" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                     <span class="text-xs font-bold text-slate-500 uppercase">{{ $product->unit }}</span>
@@ -186,6 +219,11 @@
                         </a>
                     @endauth
                 @endif
+
+                <a href="{{ auth()->check() ? route('messages.index', ['user_id' => $product->supplier_id, 'product_id' => $product->id]) : route('login') }}" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition shadow-md shadow-emerald-600/20 flex items-center justify-center space-x-2 mb-3">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>Chat Directly with Supplier</span>
+                </a>
 
                 <a href="#enquiry" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm transition shadow-md shadow-amber-500/20 flex items-center justify-center space-x-2 mb-3">
                     <i class="fa-solid fa-paper-plane"></i>

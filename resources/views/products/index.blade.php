@@ -243,6 +243,12 @@
                                                 MOQ: <span class="text-slate-900 font-bold">{{ $product->moq }}</span>
                                             </div>
                                         </div>
+                                        <div class="mt-1 pt-1 border-t border-slate-200/70 text-[9px] sm:text-[10px] font-bold flex items-center justify-between">
+                                            <span class="text-slate-500">Delivery:</span>
+                                            <span class="{{ ($product->delivery_charge ?? 0) <= 0 || ($product->delivery_charge_mode ?? 'standard') === 'always_free' ? 'text-emerald-700' : 'text-brand-700' }}">
+                                                {{ $product->getDeliveryPolicySummary() }}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

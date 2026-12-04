@@ -15,24 +15,28 @@ class CartController extends Controller
 
         $subtotal = 0;
         $totalWeight = 0;
+        $deliveryTotal = 0;
         $suppliersCount = [];
 
         foreach ($cartItems as $item) {
             $unitPrice = $item->product->getEffectivePriceForQuantity($item->quantity);
+            $delivery = $item->product->calculateDeliveryCharges((int) $item->quantity);
             $subtotal += $unitPrice * $item->quantity;
+            $deliveryTotal += $delivery['buyer_delivery_charge'];
             $totalWeight += ($item->product->weight_kg ?? 1) * $item->quantity;
             $suppliersCount[$item->product->supplier_id] = true;
         }
 
-        // No extra freight, duty, or VAT charges in cart
-        $estimatedShipping = 0;
+        // Delivery charges fixed by Super Admin (Free when supplier policy matches)
+        $estimatedShipping = round($deliveryTotal, 2);
         $estimatedDuty = 0;
         $estimatedVat = 0;
-        $estimatedTotal = $subtotal;
+        $estimatedTotal = round($subtotal + $estimatedShipping, 2);
 
         return view('cart.index', compact(
             'cartItems',
             'subtotal',
+            'deliveryTotal',
             'totalWeight',
             'suppliersCount',
             'estimatedShipping',

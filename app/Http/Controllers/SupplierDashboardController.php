@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Category;
 use App\Models\Enquiry;
 use App\Models\Quotation;
+use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Company;
 use App\Models\SubscriptionPlan;
@@ -60,6 +61,8 @@ class SupplierDashboardController extends Controller
             'b2b_price' => 'required|numeric|min:0',
             'b2c_price' => 'required|numeric|min:0',
             'b2b_min_qty' => 'required|integer|min:1',
+            'delivery_charge_mode' => 'nullable|in:standard,free_above_qty,always_free',
+            'free_delivery_min_qty' => 'nullable|integer|min:1|required_if:delivery_charge_mode,free_above_qty',
             'currency' => 'required|string|max:10',
             'price_on_request' => 'nullable|boolean',
             'moq' => 'required|integer|min:1',
@@ -106,6 +109,11 @@ class SupplierDashboardController extends Controller
             'b2b_price' => $validated['b2b_price'],
             'b2c_price' => $validated['b2c_price'],
             'b2b_min_qty' => (int) $validated['b2b_min_qty'],
+            'delivery_charge' => 0.00,
+            'delivery_charge_mode' => $validated['delivery_charge_mode'] ?? 'standard',
+            'free_delivery_min_qty' => ($validated['delivery_charge_mode'] ?? 'standard') === 'free_above_qty'
+                ? (int) ($validated['free_delivery_min_qty'] ?? 100)
+                : null,
             'currency' => $validated['currency'],
             'price_on_request' => $request->boolean('price_on_request'),
             'moq' => $validated['moq'],
@@ -144,6 +152,8 @@ class SupplierDashboardController extends Controller
             'b2b_price' => 'required|numeric|min:0',
             'b2c_price' => 'required|numeric|min:0',
             'b2b_min_qty' => 'required|integer|min:1',
+            'delivery_charge_mode' => 'nullable|in:standard,free_above_qty,always_free',
+            'free_delivery_min_qty' => 'nullable|integer|min:1|required_if:delivery_charge_mode,free_above_qty',
             'currency' => 'required|string|max:10',
             'moq' => 'required|integer|min:1',
             'unit' => 'required|string|max:50',
@@ -182,6 +192,10 @@ class SupplierDashboardController extends Controller
             'b2b_price' => $validated['b2b_price'],
             'b2c_price' => $validated['b2c_price'],
             'b2b_min_qty' => (int) $validated['b2b_min_qty'],
+            'delivery_charge_mode' => $validated['delivery_charge_mode'] ?? ($product->delivery_charge_mode ?? 'standard'),
+            'free_delivery_min_qty' => ($validated['delivery_charge_mode'] ?? 'standard') === 'free_above_qty'
+                ? (int) ($validated['free_delivery_min_qty'] ?? 100)
+                : null,
             'currency' => $validated['currency'],
             'moq' => $validated['moq'],
             'unit' => $validated['unit'],
@@ -234,14 +248,74 @@ class SupplierDashboardController extends Controller
         $orderItem = OrderItem::where('supplier_id', Auth::id())->findOrFail($id);
 
         $validated = $request->validate([
-            'supplier_status' => 'required|in:pending,accepted,in_production,ready_for_dispatch,dispatched',
+            'supplier_status' => 'required|in:pending,accepted,in_production,quality_inspection,ready_for_dispatch,dispatched,delivered',
             'supplier_tracking_number' => 'nullable|string|max:100',
-            'supplier_notes' => 'nullable|string',
+            'supplier_notes' => 'nullable|string|max:1000',
         ]);
 
         $orderItem->update($validated);
 
-        return back()->with('success', 'Order processing status updated.');
+        // Sync parent order tracking stage & record checkpoint for buyer visibility
+        $order = Order::with(['orderItems', 'shipments'])->find($orderItem->order_id);
+        if ($order) {
+            $statusRank = [
+                'pending' => 1,
+                'accepted' => 2,
+                'in_production' => 3,
+                'quality_inspection' => 4,
+                'ready_for_dispatch' => 5,
+                'dispatched' => 6,
+                'delivered' => 7,
+            ];
+            $toOrderStatus = [
+                'pending' => 'payment_confirmed',
+                'accepted' => 'supplier_confirmed',
+                'in_production' => 'processing',
+                'quality_inspection' => 'processing',
+                'ready_for_dispatch' => 'ready_for_dispatch',
+                'dispatched' => 'dispatched',
+                'delivered' => 'delivered',
+            ];
+            $stageLabels = [
+                'pending' => 'Pending Production',
+                'accepted' => 'Accepted / Scheduled by Supplier',
+                'in_production' => 'In Factory Production',
+                'quality_inspection' => 'Pre-Shipment Quality Inspection',
+                'ready_for_dispatch' => 'Ready for Dispatch',
+                'dispatched' => 'Dispatched to Port',
+                'delivered' => 'Delivered to Buyer',
+            ];
+
+            $lowestRank = $order->orderItems
+                ->map(fn ($item) => $statusRank[$item->supplier_status] ?? 1)
+                ->min() ?? 1;
+
+            $rankToKey = array_flip($statusRank);
+            $lowestKey = $rankToKey[$lowestRank] ?? $validated['supplier_status'];
+            $mappedOrderStatus = $toOrderStatus[$lowestKey] ?? 'processing';
+
+            // Avoid regressing downstream UK logistics stages unless all items are marked delivered
+            $downstreamLogisticsStages = ['in_transit', 'customs_pending', 'customs_clearance', 'customs_cleared', 'arrived_in_uk', 'out_for_delivery'];
+            if ($lowestKey === 'delivered' || !in_array($order->order_status, $downstreamLogisticsStages, true)) {
+                if ($order->order_status !== 'cancelled') {
+                    $order->update(['order_status' => $mappedOrderStatus]);
+                }
+            }
+
+            $label = $stageLabels[$validated['supplier_status']] ?? ucwords(str_replace('_', ' ', $validated['supplier_status']));
+            TrackingUpdate::create([
+                'order_id' => $order->id,
+                'shipment_id' => $order->shipments->first()->id ?? null,
+                'stage' => $toOrderStatus[$validated['supplier_status']] ?? 'processing',
+                'title' => "PO {$orderItem->purchase_order_number}: {$label}",
+                'description' => $validated['supplier_notes'] ?: "Supplier updated {$orderItem->product_name} status to {$label}." . (!empty($validated['supplier_tracking_number']) ? " Tracking: {$validated['supplier_tracking_number']}" : ''),
+                'location' => Auth::user()->city ?? Auth::user()->country ?? 'Supplier Facility',
+                'updated_by_user_id' => Auth::id(),
+                'occurred_at' => now(),
+            ]);
+        }
+
+        return back()->with('success', 'Order status updated and synced with buyer & admin tracking.');
     }
 
     // --- Company Profile ---

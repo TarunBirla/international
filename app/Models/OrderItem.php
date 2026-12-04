@@ -22,6 +22,10 @@ class OrderItem extends Model
         'unit',
         'subtotal',
         'supplier_shipping_share',
+        'product_delivery_charge',
+        'buyer_delivery_charge',
+        'supplier_delivery_charge',
+        'delivery_payer',
         'supplier_status',
         'supplier_tracking_number',
         'supplier_notes',
@@ -31,6 +35,9 @@ class OrderItem extends Model
         'unit_price' => 'float',
         'subtotal' => 'float',
         'supplier_shipping_share' => 'float',
+        'product_delivery_charge' => 'float',
+        'buyer_delivery_charge' => 'float',
+        'supplier_delivery_charge' => 'float',
     ];
 
     public function order()

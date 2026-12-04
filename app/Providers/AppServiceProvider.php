@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Category;
 use App\Models\Wishlist;
 use App\Models\CartItem;
+use App\Models\Message;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -54,12 +55,21 @@ class AppServiceProvider extends ServiceProvider
                 $cartProductIds = app('global_cart_ids_cache');
                 $view->with('globalCartProductIds', $cartProductIds);
                 $view->with('globalCartCount', count($cartProductIds));
+
+                if (!app()->bound('global_unread_messages_cache')) {
+                    $unreadMsgs = (Auth::check() && Schema::hasTable('messages'))
+                        ? Message::where('receiver_id', Auth::id())->where('is_read', false)->count()
+                        : 0;
+                    app()->instance('global_unread_messages_cache', (int) $unreadMsgs);
+                }
+                $view->with('globalUnreadMessagesCount', app('global_unread_messages_cache'));
             } catch (\Throwable $e) {
                 $view->with('globalCategories', collect());
                 $view->with('globalWishlistIds', []);
                 $view->with('globalWishlistCount', 0);
                 $view->with('globalCartProductIds', []);
                 $view->with('globalCartCount', 0);
+                $view->with('globalUnreadMessagesCount', 0);
             }
         });
     }

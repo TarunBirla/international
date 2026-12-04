@@ -197,6 +197,16 @@
                         <i class="fa-solid fa-chart-line w-4 text-center {{ request()->routeIs('admin.reports*') ? 'text-brand-600' : 'text-slate-400' }}"></i>
                         <span>Reports</span>
                     </a>
+                    <a href="{{ route('messages.index') }}" 
+                       class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('messages.*') ? 'bg-brand-50 text-brand-700 shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                        <span class="flex items-center space-x-3">
+                            <i class="fa-solid fa-comments w-4 text-center {{ request()->routeIs('messages.*') ? 'text-brand-600' : 'text-slate-400' }}"></i>
+                            <span>Messages</span>
+                        </span>
+                        @if(($globalUnreadMessagesCount ?? 0) > 0)
+                            <span class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">{{ $globalUnreadMessagesCount }}</span>
+                        @endif
+                    </a>
                     
                 </div>
             </div>

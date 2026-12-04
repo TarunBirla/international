@@ -10,11 +10,13 @@ use App\Models\Category;
 use App\Models\Rfq;
 use App\Models\Quotation;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Shipment;
 use App\Models\CustomsClearance;
 use App\Models\TrackingUpdate;
 use App\Models\City;
 use App\Services\ImageService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -806,6 +808,9 @@ class AdminDashboardController extends Controller
             'b2b_price' => 'required|numeric|min:0',
             'b2c_price' => 'required|numeric|min:0',
             'b2b_min_qty' => 'required|integer|min:1',
+            'delivery_charge' => 'nullable|numeric|min:0',
+            'delivery_charge_mode' => 'nullable|in:standard,free_above_qty,always_free',
+            'free_delivery_min_qty' => 'nullable|integer|min:1|required_if:delivery_charge_mode,free_above_qty',
             'currency' => 'required|string|max:10',
             'moq' => 'required|integer|min:1',
             'unit' => 'required|string|max:50',
@@ -849,6 +854,11 @@ class AdminDashboardController extends Controller
             'b2b_price' => $validated['b2b_price'],
             'b2c_price' => $validated['b2c_price'],
             'b2b_min_qty' => (int) $validated['b2b_min_qty'],
+            'delivery_charge' => round((float) ($validated['delivery_charge'] ?? 0), 2),
+            'delivery_charge_mode' => $validated['delivery_charge_mode'] ?? 'standard',
+            'free_delivery_min_qty' => ($validated['delivery_charge_mode'] ?? 'standard') === 'free_above_qty'
+                ? (int) ($validated['free_delivery_min_qty'] ?? 100)
+                : null,
             'currency' => $validated['currency'],
             'moq' => $validated['moq'],
             'unit' => $validated['unit'],
@@ -887,6 +897,9 @@ class AdminDashboardController extends Controller
             'b2b_price' => 'required|numeric|min:0',
             'b2c_price' => 'required|numeric|min:0',
             'b2b_min_qty' => 'required|integer|min:1',
+            'delivery_charge' => 'nullable|numeric|min:0',
+            'delivery_charge_mode' => 'nullable|in:standard,free_above_qty,always_free',
+            'free_delivery_min_qty' => 'nullable|integer|min:1|required_if:delivery_charge_mode,free_above_qty',
             'currency' => 'required|string|max:10',
             'moq' => 'required|integer|min:1',
             'unit' => 'required|string|max:50',
@@ -925,6 +938,11 @@ class AdminDashboardController extends Controller
             'b2b_price' => $validated['b2b_price'],
             'b2c_price' => $validated['b2c_price'],
             'b2b_min_qty' => (int) $validated['b2b_min_qty'],
+            'delivery_charge' => round((float) ($validated['delivery_charge'] ?? 0), 2),
+            'delivery_charge_mode' => $validated['delivery_charge_mode'] ?? 'standard',
+            'free_delivery_min_qty' => ($validated['delivery_charge_mode'] ?? 'standard') === 'free_above_qty'
+                ? (int) ($validated['free_delivery_min_qty'] ?? 100)
+                : null,
             'currency' => $validated['currency'],
             'moq' => $validated['moq'],
             'unit' => $validated['unit'],
@@ -995,7 +1013,7 @@ class AdminDashboardController extends Controller
         $order = Order::findOrFail($id);
 
         $validated = $request->validate([
-            'order_status' => 'required|in:pending,confirmed,processing,shipped,customs_clearance,out_for_delivery,delivered,cancelled',
+            'order_status' => 'required|in:pending,order_placed,payment_confirmed,confirmed,supplier_confirmed,processing,quality_inspection,ready_for_dispatch,dispatched,shipped,in_transit,customs_pending,customs_clearance,customs_cleared,arrived_in_uk,out_for_delivery,delivered,cancelled',
             'payment_status' => 'required|in:pending,paid,partial,refunded',
         ]);
 
@@ -1117,17 +1135,242 @@ class AdminDashboardController extends Controller
     // =========================================================================
     // 9. REPORTS & CSV EXPORT
     // =========================================================================
-    public function reports()
+    /**
+     * Build shared Supplier & Buyer financial/delivery report datasets.
+     */
+    protected function buildReportData(Request $request): array
     {
+        $driver = DB::getDriverName();
+        $monthExpr = $driver === 'sqlite'
+            ? "strftime('%Y-%m', created_at)"
+            : "DATE_FORMAT(created_at, '%Y-%m')";
+
         $countryWiseOrders = Order::selectRaw('destination_country, count(*) as count, sum(total_amount) as total')
             ->groupBy('destination_country')
             ->get();
 
-        $salesByMonth = Order::selectRaw("strftime('%Y-%m', created_at) as month, sum(total_amount) as total")
+        $salesByMonth = Order::selectRaw("{$monthExpr} as month, sum(total_amount) as total")
             ->groupBy('month')
+            ->orderBy('month', 'desc')
             ->get();
 
-        return view('dashboards.admin.reports', compact('countryWiseOrders', 'salesByMonth'));
+        $itemsQuery = OrderItem::with(['order.buyer.company', 'supplier.company', 'product'])
+            ->whereHas('order', function ($q) use ($request) {
+                $q->where('order_status', '!=', 'cancelled');
+                if ($request->filled('date_from')) {
+                    $q->whereDate('created_at', '>=', $request->date_from);
+                }
+                if ($request->filled('date_to')) {
+                    $q->whereDate('created_at', '<=', $request->date_to);
+                }
+                if ($request->filled('buyer_id')) {
+                    $q->where('buyer_id', $request->buyer_id);
+                }
+            });
+
+        if ($request->filled('supplier_id')) {
+            $itemsQuery->where('supplier_id', $request->supplier_id);
+        }
+
+        $items = $itemsQuery->latest()->get();
+
+        $summary = [
+            'orders_count' => $items->pluck('order_id')->unique()->count(),
+            'items_count' => $items->count(),
+            'total_qty' => $items->sum('quantity'),
+            'products_revenue' => 0.0,
+            'total_delivery_charge' => 0.0,
+            'buyer_delivery_charge' => 0.0,
+            'supplier_delivery_charge' => 0.0,
+            'grand_buyer_paid' => 0.0,
+        ];
+
+        $supplierStats = [];
+        $buyerStats = [];
+
+        foreach ($items as $item) {
+            $subtotal = (float) ($item->subtotal ?? 0);
+            $fixedDelivery = (float) ($item->product_delivery_charge ?? 0);
+            $buyerDelivery = (float) ($item->buyer_delivery_charge ?? 0);
+            $supplierDelivery = (float) ($item->supplier_delivery_charge ?? 0);
+            $lineGrand = $subtotal + $buyerDelivery;
+
+            $summary['products_revenue'] += $subtotal;
+            $summary['total_delivery_charge'] += $fixedDelivery;
+            $summary['buyer_delivery_charge'] += $buyerDelivery;
+            $summary['supplier_delivery_charge'] += $supplierDelivery;
+            $summary['grand_buyer_paid'] += $lineGrand;
+
+            // Aggregate by Supplier
+            $sid = (int) ($item->supplier_id ?? 0);
+            if (!isset($supplierStats[$sid])) {
+                $supplierStats[$sid] = [
+                    'supplier_id' => $sid,
+                    'supplier_name' => $item->supplier->name ?? 'Unknown Supplier',
+                    'company_name' => $item->supplier->company->company_name ?? ($item->supplier->name ?? 'Unknown Company'),
+                    'country' => $item->supplier->country ?? 'N/A',
+                    'email' => $item->supplier->email ?? 'N/A',
+                    'order_ids' => [],
+                    'product_names' => [],
+                    'items_count' => 0,
+                    'total_qty' => 0,
+                    'products_revenue' => 0.0,
+                    'total_delivery_charge' => 0.0,
+                    'buyer_delivery_charge' => 0.0,
+                    'supplier_delivery_charge' => 0.0,
+                ];
+            }
+            $supplierStats[$sid]['order_ids'][$item->order_id] = true;
+            $supplierStats[$sid]['product_names'][$item->product_name] = ($supplierStats[$sid]['product_names'][$item->product_name] ?? 0) + (int) $item->quantity;
+            $supplierStats[$sid]['items_count']++;
+            $supplierStats[$sid]['total_qty'] += (int) $item->quantity;
+            $supplierStats[$sid]['products_revenue'] += $subtotal;
+            $supplierStats[$sid]['total_delivery_charge'] += $fixedDelivery;
+            $supplierStats[$sid]['buyer_delivery_charge'] += $buyerDelivery;
+            $supplierStats[$sid]['supplier_delivery_charge'] += $supplierDelivery;
+
+            // Aggregate by Buyer
+            $buyer = $item->order->buyer ?? null;
+            $bid = (int) ($buyer->id ?? 0);
+            if (!isset($buyerStats[$bid])) {
+                $buyerStats[$bid] = [
+                    'buyer_id' => $bid,
+                    'buyer_name' => $buyer->name ?? 'Unknown Buyer',
+                    'company_name' => $buyer->company->company_name ?? ($buyer->name ?? 'Individual Buyer'),
+                    'country' => $item->order->destination_country ?? ($buyer->country ?? 'UK'),
+                    'email' => $buyer->email ?? 'N/A',
+                    'order_ids' => [],
+                    'supplier_names' => [],
+                    'product_names' => [],
+                    'items_count' => 0,
+                    'total_qty' => 0,
+                    'products_revenue' => 0.0,
+                    'buyer_delivery_charge' => 0.0,
+                    'supplier_delivery_charge' => 0.0,
+                    'total_paid' => 0.0,
+                ];
+            }
+            $buyerStats[$bid]['order_ids'][$item->order_id] = true;
+            $supDisplay = $item->supplier->company->company_name ?? ($item->supplier->name ?? 'Supplier');
+            $buyerStats[$bid]['supplier_names'][$supDisplay] = true;
+            $buyerStats[$bid]['product_names'][$item->product_name] = ($buyerStats[$bid]['product_names'][$item->product_name] ?? 0) + (int) $item->quantity;
+            $buyerStats[$bid]['items_count']++;
+            $buyerStats[$bid]['total_qty'] += (int) $item->quantity;
+            $buyerStats[$bid]['products_revenue'] += $subtotal;
+            $buyerStats[$bid]['buyer_delivery_charge'] += $buyerDelivery;
+            $buyerStats[$bid]['supplier_delivery_charge'] += $supplierDelivery;
+            $buyerStats[$bid]['total_paid'] += $lineGrand;
+        }
+
+        $supplierReports = collect($supplierStats)->map(function ($row) {
+            $row['orders_count'] = count($row['order_ids']);
+            return $row;
+        })->sortByDesc('products_revenue')->values();
+
+        $buyerReports = collect($buyerStats)->map(function ($row) {
+            $row['orders_count'] = count($row['order_ids']);
+            $row['suppliers_list'] = array_keys($row['supplier_names']);
+            return $row;
+        })->sortByDesc('total_paid')->values();
+
+        return compact('countryWiseOrders', 'salesByMonth', 'items', 'summary', 'supplierReports', 'buyerReports');
+    }
+
+    public function reports(Request $request)
+    {
+        $data = $this->buildReportData($request);
+        $suppliersList = User::where('role', 'supplier')->with('company')->orderBy('name')->get();
+        $buyersList = User::where('role', 'buyer')->with('company')->orderBy('name')->get();
+        $activeTab = $request->query('tab', 'suppliers');
+
+        return view('dashboards.admin.reports', array_merge($data, compact('suppliersList', 'buyersList', 'activeTab')));
+    }
+
+    public function exportSuppliersCsv(Request $request)
+    {
+        $data = $this->buildReportData($request);
+        $filename = "perlcon_supplier_report_" . date('Y-m-d') . ".csv";
+        $headers = [
+            "Content-type" => "text/csv",
+            "Content-Disposition" => "attachment; filename={$filename}",
+            "Pragma" => "no-cache",
+            "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
+            "Expires" => "0",
+        ];
+
+        $columns = [
+            'Order #', 'Date', 'Supplier', 'Supplier Company', 'Buyer', 'Product Name', 'Quantity',
+            'Product Value (GBP)', 'Super Admin Fixed Delivery (GBP)', 'Who Pays Delivery',
+            'Buyer Paid Delivery (GBP)', 'Supplier Owes Admin Delivery (GBP)',
+        ];
+
+        $callback = function () use ($data, $columns) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, $columns);
+            foreach ($data['items'] as $item) {
+                fputcsv($file, [
+                    $item->order->order_number ?? '',
+                    optional($item->order->created_at)->format('Y-m-d H:i'),
+                    $item->supplier->name ?? 'N/A',
+                    $item->supplier->company->company_name ?? 'N/A',
+                    $item->order->buyer->name ?? 'N/A',
+                    $item->product_name,
+                    $item->quantity . ' ' . $item->unit,
+                    number_format((float) $item->subtotal, 2, '.', ''),
+                    number_format((float) ($item->product_delivery_charge ?? 0), 2, '.', ''),
+                    strtoupper($item->delivery_payer ?? 'none'),
+                    number_format((float) ($item->buyer_delivery_charge ?? 0), 2, '.', ''),
+                    number_format((float) ($item->supplier_delivery_charge ?? 0), 2, '.', ''),
+                ]);
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    public function exportBuyersCsv(Request $request)
+    {
+        $data = $this->buildReportData($request);
+        $filename = "perlcon_buyer_report_" . date('Y-m-d') . ".csv";
+        $headers = [
+            "Content-type" => "text/csv",
+            "Content-Disposition" => "attachment; filename={$filename}",
+            "Pragma" => "no-cache",
+            "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
+            "Expires" => "0",
+        ];
+
+        $columns = [
+            'Order #', 'Date', 'Buyer', 'Buyer Company', 'Supplier Purchased From', 'Product Name',
+            'Quantity', 'Product Subtotal (GBP)', 'Delivery Paid by Buyer (GBP)',
+            'Free Delivery Covered by Supplier (GBP)', 'Total Buyer Payment (GBP)', 'Payment Status',
+        ];
+
+        $callback = function () use ($data, $columns) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, $columns);
+            foreach ($data['items'] as $item) {
+                $buyerPaid = (float) $item->subtotal + (float) ($item->buyer_delivery_charge ?? 0);
+                fputcsv($file, [
+                    $item->order->order_number ?? '',
+                    optional($item->order->created_at)->format('Y-m-d H:i'),
+                    $item->order->buyer->name ?? 'N/A',
+                    $item->order->buyer->company->company_name ?? 'N/A',
+                    $item->supplier->company->company_name ?? ($item->supplier->name ?? 'N/A'),
+                    $item->product_name,
+                    $item->quantity . ' ' . $item->unit,
+                    number_format((float) $item->subtotal, 2, '.', ''),
+                    number_format((float) ($item->buyer_delivery_charge ?? 0), 2, '.', ''),
+                    number_format((float) ($item->supplier_delivery_charge ?? 0), 2, '.', ''),
+                    number_format($buyerPaid, 2, '.', ''),
+                    $item->order->payment_status ?? 'N/A',
+                ]);
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     public function exportOrdersCsv()

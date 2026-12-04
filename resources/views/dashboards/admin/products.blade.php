@@ -116,7 +116,10 @@
                                 <span class="font-black text-slate-900 block">
                                     {{ $product->currency }} {{ number_format($product->base_price, 2) }}
                                 </span>
-                                <span class="text-slate-400 text-[10px]">MOQ: {{ $product->moq }} {{ $product->unit }}</span>
+                                <span class="text-slate-400 text-[10px] block">MOQ: {{ $product->moq }} {{ $product->unit }}</span>
+                                <span class="inline-block mt-1 px-2 py-0.5 rounded bg-blue-50 text-brand-700 text-[10px] font-bold">
+                                    {{ $product->getDeliveryPolicySummary() }}
+                                </span>
                             </td>
 
                             <!-- Status -->

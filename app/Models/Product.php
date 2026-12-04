@@ -27,6 +27,9 @@ class Product extends Model
         'b2b_price',
         'b2c_price',
         'b2b_min_qty',
+        'delivery_charge',
+        'delivery_charge_mode',
+        'free_delivery_min_qty',
         'price_on_request',
         'moq',
         'unit',
@@ -54,6 +57,8 @@ class Product extends Model
         'b2b_price' => 'float',
         'b2c_price' => 'float',
         'b2b_min_qty' => 'integer',
+        'delivery_charge' => 'float',
+        'free_delivery_min_qty' => 'integer',
         'weight_kg' => 'float',
     ];
 
@@ -136,6 +141,89 @@ class Product extends Model
         }
 
         return (float) $this->b2c_price;
+    }
+
+    /**
+     * Calculate Super Admin fixed delivery charge split between Buyer & Supplier for a given quantity.
+     */
+    public function calculateDeliveryCharges(int $quantity): array
+    {
+        $fixedCharge = max(0.0, (float) ($this->attributes['delivery_charge'] ?? $this->delivery_charge ?? 0));
+        $mode = $this->attributes['delivery_charge_mode'] ?? $this->delivery_charge_mode ?? 'standard';
+        $minFreeQty = (int) ($this->attributes['free_delivery_min_qty'] ?? $this->free_delivery_min_qty ?? 0);
+
+        if ($fixedCharge <= 0) {
+            return [
+                'fixed_charge' => 0.0,
+                'is_free_for_buyer' => true,
+                'buyer_delivery_charge' => 0.0,
+                'supplier_delivery_charge' => 0.0,
+                'delivery_payer' => 'none',
+                'mode' => $mode,
+                'free_delivery_min_qty' => $minFreeQty > 0 ? $minFreeQty : null,
+                'reason' => 'No Delivery Charge',
+            ];
+        }
+
+        if ($mode === 'always_free') {
+            return [
+                'fixed_charge' => round($fixedCharge, 2),
+                'is_free_for_buyer' => true,
+                'buyer_delivery_charge' => 0.0,
+                'supplier_delivery_charge' => round($fixedCharge, 2),
+                'delivery_payer' => 'supplier',
+                'mode' => $mode,
+                'free_delivery_min_qty' => null,
+                'reason' => 'Free Delivery (Supplier Covered)',
+            ];
+        }
+
+        if ($mode === 'free_above_qty' && $minFreeQty > 0 && $quantity >= $minFreeQty) {
+            return [
+                'fixed_charge' => round($fixedCharge, 2),
+                'is_free_for_buyer' => true,
+                'buyer_delivery_charge' => 0.0,
+                'supplier_delivery_charge' => round($fixedCharge, 2),
+                'delivery_payer' => 'supplier',
+                'mode' => $mode,
+                'free_delivery_min_qty' => $minFreeQty,
+                'reason' => "Free Delivery ({$minFreeQty}+ Qty Met)",
+            ];
+        }
+
+        return [
+            'fixed_charge' => round($fixedCharge, 2),
+            'is_free_for_buyer' => false,
+            'buyer_delivery_charge' => round($fixedCharge, 2),
+            'supplier_delivery_charge' => 0.0,
+            'delivery_payer' => 'buyer',
+            'mode' => $mode,
+            'free_delivery_min_qty' => $minFreeQty > 0 ? $minFreeQty : null,
+            'reason' => ($mode === 'free_above_qty' && $minFreeQty > 0)
+                ? "Free on {$minFreeQty}+ Qty"
+                : 'Standard Delivery Charge',
+        ];
+    }
+
+    public function getDeliveryPolicySummary(): string
+    {
+        $fixedCharge = max(0.0, (float) ($this->attributes['delivery_charge'] ?? $this->delivery_charge ?? 0));
+        $mode = $this->attributes['delivery_charge_mode'] ?? $this->delivery_charge_mode ?? 'standard';
+        $minFreeQty = (int) ($this->attributes['free_delivery_min_qty'] ?? $this->free_delivery_min_qty ?? 0);
+
+        if ($fixedCharge <= 0) {
+            return 'Free Delivery';
+        }
+
+        if ($mode === 'always_free') {
+            return 'Free Delivery';
+        }
+
+        if ($mode === 'free_above_qty' && $minFreeQty > 0) {
+            return '£' . number_format($fixedCharge, 2) . " (Free {$minFreeQty}+ Qty)";
+        }
+
+        return '£' . number_format($fixedCharge, 2) . ' Delivery';
     }
 
     public function getMainImageAttribute($value): string

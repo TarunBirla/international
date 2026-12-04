@@ -45,7 +45,7 @@
             return new Set(this.selectedItems.map(i => i.supplier_id)).size;
         },
         get selectedShipping() {
-            return 0;
+            return this.selectedItems.reduce((sum, i) => sum + Number(i.delivery_charge || 0), 0);
         },
         get selectedDuty() {
             return 0;
@@ -54,7 +54,7 @@
             return 0;
         },
         get selectedTotal() {
-            return this.selectedSubtotal;
+            return this.selectedSubtotal + this.selectedShipping;
         },
         fmt(val) {
             return Number(val || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -94,6 +94,7 @@
                             @php
                                 $unitPrice = $item->product->getEffectivePriceForQuantity($item->quantity);
                                 $lineTotal = $unitPrice * $item->quantity;
+                                $delivery = $item->product->calculateDeliveryCharges((int) $item->quantity);
                             @endphp
                             <label class="py-3 flex items-start sm:items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/70 px-2 rounded-xl transition">
                                 <div class="flex items-start sm:items-center space-x-3 min-w-0">
@@ -109,10 +110,16 @@
                                             <span>Qty: <strong class="text-slate-800">{{ $item->quantity }} {{ $item->product->unit }}</strong></span>
                                             <span>•</span>
                                             <span>£{{ number_format($unitPrice, 2) }}/unit</span>
+                                            <span>•</span>
+                                            @if($delivery['is_free_for_buyer'])
+                                                <span class="text-emerald-700 font-bold">Free Delivery</span>
+                                            @else
+                                                <span class="text-brand-700 font-bold">Delivery: £{{ number_format($delivery['buyer_delivery_charge'], 2) }}</span>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
-                                <span class="text-xs sm:text-sm font-black text-slate-900 flex-shrink-0">£{{ number_format($lineTotal, 2) }}</span>
+                                <span class="text-xs sm:text-sm font-black text-slate-900 flex-shrink-0">£{{ number_format($lineTotal + $delivery['buyer_delivery_charge'], 2) }}</span>
                             </label>
                         @endforeach
                     </div>
@@ -241,6 +248,12 @@
                         <div class="flex justify-between text-slate-600">
                             <span>Products Subtotal</span>
                             <span class="font-bold text-slate-900">£<span x-text="fmt(selectedSubtotal)"></span></span>
+                        </div>
+                        <div class="flex justify-between text-slate-600">
+                            <span>Delivery Charges</span>
+                            <span class="font-bold" :class="selectedShipping === 0 ? 'text-emerald-700' : 'text-slate-900'">
+                                <span x-text="selectedShipping === 0 ? 'FREE (£0.00)' : '£' + fmt(selectedShipping)"></span>
+                            </span>
                         </div>
                     </div>
 

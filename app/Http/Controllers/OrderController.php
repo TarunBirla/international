@@ -31,6 +31,7 @@ class OrderController extends Controller
 
         $subtotal = 0;
         $totalWeight = 0;
+        $deliveryTotal = 0;
         $suppliers = [];
         $checkoutItemsJson = [];
 
@@ -38,7 +39,9 @@ class OrderController extends Controller
             $unitPrice = $item->product->getEffectivePriceForQuantity($item->quantity);
             $lineTotal = $unitPrice * $item->quantity;
             $weight = (float) ($item->product->weight_kg ?? 1) * $item->quantity;
+            $delivery = $item->product->calculateDeliveryCharges((int) $item->quantity);
             $subtotal += $lineTotal;
+            $deliveryTotal += $delivery['buyer_delivery_charge'];
             $totalWeight += $weight;
             $suppliers[$item->product->supplier_id] = $item->product->supplier;
 
@@ -46,6 +49,9 @@ class OrderController extends Controller
                 'id' => (int) $item->id,
                 'supplier_id' => (int) $item->product->supplier_id,
                 'line_total' => round($lineTotal, 2),
+                'delivery_charge' => round($delivery['buyer_delivery_charge'], 2),
+                'fixed_delivery_charge' => round($delivery['fixed_charge'], 2),
+                'is_free_delivery' => (bool) $delivery['is_free_for_buyer'],
                 'weight' => round($weight, 2),
             ];
         }
@@ -60,10 +66,10 @@ class OrderController extends Controller
             }
         }
 
-        $shipping = 0;
+        $shipping = round($deliveryTotal, 2);
         $duty = 0;
         $vat = 0;
-        $total = $subtotal;
+        $total = round($subtotal + $shipping, 2);
 
         $user = Auth::user();
 
@@ -119,23 +125,30 @@ class OrderController extends Controller
 
         $subtotal = 0;
         $totalWeight = 0;
+        $buyerDeliveryTotal = 0;
         $supplierGroups = [];
 
         foreach ($cartItems as $item) {
             $unitPrice = $item->product->getEffectivePriceForQuantity($item->quantity);
-            $subtotal += $unitPrice * $item->quantity;
+            $lineSubtotal = round($unitPrice * $item->quantity, 2);
+            $delivery = $item->product->calculateDeliveryCharges((int) $item->quantity);
+
+            $subtotal += $lineSubtotal;
+            $buyerDeliveryTotal += $delivery['buyer_delivery_charge'];
             $totalWeight += ($item->product->weight_kg ?? 1) * $item->quantity;
+
             $supplierGroups[$item->product->supplier_id][] = [
                 'item' => $item,
                 'unit_price' => $unitPrice,
-                'subtotal' => $unitPrice * $item->quantity,
+                'subtotal' => $lineSubtotal,
+                'delivery' => $delivery,
             ];
         }
 
-        $shipping = 0;
+        $shipping = round($buyerDeliveryTotal, 2);
         $duty = 0;
         $vat = 0;
-        $total = $subtotal;
+        $total = round($subtotal + $shipping, 2);
 
         $orderNumber = 'ORD-' . date('Y') . '-' . rand(1000, 9999);
 
@@ -143,7 +156,7 @@ class OrderController extends Controller
         $order = Order::create([
             'order_number' => $orderNumber,
             'buyer_id' => Auth::id(),
-            'subtotal_amount' => $subtotal,
+            'subtotal_amount' => round($subtotal, 2),
             'shipping_amount' => $shipping,
             'customs_duty_amount' => $duty,
             'vat_amount' => $vat,
@@ -161,13 +174,13 @@ class OrderController extends Controller
         ]);
 
         // 2. Create Split Purchase Orders for each supplier
-        $supplierShippingShare = $shipping / max(1, count($supplierGroups));
         foreach ($supplierGroups as $supplierId => $groupItems) {
             $supplier = User::find($supplierId);
             $countryCode = strtoupper(substr($supplier->country ?? 'GLB', 0, 3));
             $poNumber = 'PO-' . rand(1000, 9999) . '-' . $countryCode;
 
             foreach ($groupItems as $g) {
+                $delivery = $g['delivery'];
                 OrderItem::create([
                     'order_id' => $order->id,
                     'purchase_order_number' => $poNumber,
@@ -180,7 +193,11 @@ class OrderController extends Controller
                     'quantity' => $g['item']->quantity,
                     'unit' => $g['item']->product->unit,
                     'subtotal' => $g['subtotal'],
-                    'supplier_shipping_share' => round($supplierShippingShare / count($groupItems), 2),
+                    'supplier_shipping_share' => $delivery['buyer_delivery_charge'],
+                    'product_delivery_charge' => $delivery['fixed_charge'],
+                    'buyer_delivery_charge' => $delivery['buyer_delivery_charge'],
+                    'supplier_delivery_charge' => $delivery['supplier_delivery_charge'],
+                    'delivery_payer' => $delivery['delivery_payer'],
                     'supplier_status' => 'accepted',
                 ]);
             }

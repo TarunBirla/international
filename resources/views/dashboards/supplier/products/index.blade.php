@@ -49,6 +49,21 @@
                                 <div class="text-xs text-slate-500">
                                     Base Price: <strong class="text-slate-900">£{{ number_format($product->base_price, 2) }}</strong> / {{ $product->unit }} • MOQ: {{ $product->moq }} • Lead Time: {{ $product->lead_time_days }} days
                                 </div>
+                                <div class="text-[11px] flex flex-wrap items-center gap-2 mt-0.5">
+                                    <span class="px-2 py-0.5 rounded bg-blue-50 text-brand-700 font-bold">
+                                        Fixed Delivery: £{{ number_format($product->delivery_charge ?? 0, 2) }}
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">
+                                        Offer:
+                                        @if(($product->delivery_charge_mode ?? 'standard') === 'always_free')
+                                            Always Free for Buyers
+                                        @elseif(($product->delivery_charge_mode ?? 'standard') === 'free_above_qty')
+                                            Free on {{ $product->free_delivery_min_qty ?? 100 }}+ Qty
+                                        @else
+                                            Buyer Pays Delivery
+                                        @endif
+                                    </span>
+                                </div>
                             </div>
                         </div>
 

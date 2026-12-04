@@ -77,8 +77,8 @@
             <hr class="border-slate-100">
 
             <!-- Section 2: Pricing & Customs -->
-            <div x-data="{ minQty: @js(old('b2b_min_qty', $product->getB2bThreshold())) }">
-                <h3 class="text-sm font-black text-slate-900 mb-1">Commercial Terms &amp; Tariffs</h3>
+            <div x-data="{ minQty: @js(old('b2b_min_qty', $product->getB2bThreshold())), deliveryMode: @js(old('delivery_charge_mode', $product->delivery_charge_mode ?? 'standard')) }">
+                <h3 class="text-sm font-black text-slate-900 mb-1">Commercial Terms, Delivery Charge &amp; Tariffs</h3>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
@@ -149,6 +149,41 @@
                         <label class="block text-xs font-bold text-slate-700 mb-1">Lead Time (Days)</label>
                         <input type="number" name="lead_time_days" value="{{ old('lead_time_days', $product->lead_time_days) }}" 
                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-brand-500 focus:bg-white focus:outline-none">
+                    </div>
+
+                    <div class="sm:col-span-3 p-4 rounded-2xl bg-blue-50/60 border border-blue-200 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                            <h4 class="text-xs font-black text-slate-900 flex items-center">
+                                <i class="fa-solid fa-truck text-brand-700 mr-2"></i> Super Admin Fixed Delivery Charge &amp; Supplier Rule
+                            </h4>
+                            <span class="text-[10px] font-bold text-brand-700">Paid by Buyer unless Supplier offers Free Delivery</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Fixed Delivery Charge (£) <span class="text-rose-500">*</span></label>
+                                <input type="number" step="0.01" min="0" name="delivery_charge" value="{{ old('delivery_charge', $product->delivery_charge ?? 0) }}" required
+                                       class="w-full px-4 py-2.5 bg-white border border-blue-200 rounded-xl text-xs font-bold text-slate-900 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                <span class="text-[10px] text-slate-500 mt-0.5 block">Only Super Admin controls this fixed amount</span>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Supplier Free-Delivery Offer</label>
+                                <select name="delivery_charge_mode" x-model="deliveryMode" class="w-full px-4 py-2.5 bg-white border border-blue-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                    <option value="standard">Standard (Buyer Pays Delivery)</option>
+                                    <option value="free_above_qty">Free Delivery Above X+ Qty (Supplier Covers)</option>
+                                    <option value="always_free">Always Free for All Buyers (Supplier Covers)</option>
+                                </select>
+                            </div>
+
+                            <div x-show="deliveryMode === 'free_above_qty'" x-cloak>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Free Delivery Min Qty <span class="text-rose-500">*</span></label>
+                                <input type="number" min="1" name="free_delivery_min_qty" value="{{ old('free_delivery_min_qty', $product->free_delivery_min_qty ?? 100) }}" :required="deliveryMode === 'free_above_qty'"
+                                       placeholder="e.g. 100"
+                                       class="w-full px-4 py-2.5 bg-white border border-emerald-300 rounded-xl text-xs font-bold text-emerald-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <span class="text-[10px] text-emerald-700 font-semibold mt-0.5 block">Buyer pays £0 delivery at this qty+</span>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="sm:col-span-3">
